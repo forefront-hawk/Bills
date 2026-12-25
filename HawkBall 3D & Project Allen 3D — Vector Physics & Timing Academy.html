@@ -1,0 +1,2395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HawkBall 3D &amp; Project Allen 3D — Vector Physics &amp; Timing Academy</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: #040812;
+      color: #e2e8f0;
+      overflow-x: hidden;
+    }
+    .glass-panel {
+      background: linear-gradient(160deg, rgba(14, 23, 43, 0.93), rgba(7, 12, 26, 0.97));
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+    .rainbow-text {
+      background: linear-gradient(90deg, #38bdf8 0%, #34d399 40%, #fbbf24 75%, #f472b6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .allen-text {
+      background: linear-gradient(90deg, #38bdf8 0%, #3b82f6 50%, #ef4444 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .oblock-text {
+      background: linear-gradient(90deg, #fbbf24 0%, #f97316 50%, #ef4444 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 7px;
+      border-radius: 9999px;
+      background: rgba(30, 41, 59, 0.95);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      margin-top: -6px;
+      border-radius: 9999px;
+      background: #38bdf8;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.7);
+    }
+    input[type="range"]::-moz-range-track {
+      height: 7px;
+      border-radius: 9999px;
+      background: rgba(30, 41, 59, 0.95);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #38bdf8;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.7);
+    }
+    canvas {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <div class="max-w-7xl mx-auto px-3 sm:px-5 py-3 space-y-3">
+
+    <!-- Top Header & Dual Platform Switcher -->
+    <header class="glass-panel rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div id="brandIcon" class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 via-emerald-400 to-amber-400 p-[2px] shrink-0">
+          <div class="w-full h-full rounded-[10px] bg-slate-950 flex items-center justify-center font-black text-sm text-white">
+            3D
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 id="brandTitle" class="text-lg sm:text-xl font-black tracking-tight text-white">
+              HAWK<span class="rainbow-text">BALL 3D</span>
+            </h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-sky-500/15 text-sky-300 border border-sky-400/25">
+              WebGL Vectors &amp; Timing
+            </span>
+          </div>
+          <p id="brandSub" class="text-xs text-slate-400">3D rainbow shot ballistics, live force vectors &amp; offense/defense timing academy</p>
+        </div>
+      </div>
+
+      <!-- Platform Switcher Tabs -->
+      <div class="flex items-center p-1 rounded-xl bg-slate-950/90 border border-slate-700/80 gap-1">
+        <button id="tabHawkball" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition bg-sky-500/25 text-sky-200 border border-sky-400/50">
+          HawkBall 3D
+        </button>
+        <button id="tabAllen" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition text-slate-400 hover:text-slate-200 border border-transparent">
+          Project Allen 3D (#17)
+        </button>
+        <button id="tabOBlock" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition text-slate-400 hover:text-slate-200 border border-transparent">
+          O-Block 300
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnToggleVectors" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-purple-400/45 bg-purple-500/20 text-purple-200 hover:bg-purple-500/30 transition">
+          3D Vectors: ALL
+        </button>
+        <button id="btnSound" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-900/90 text-slate-200 hover:border-slate-500 transition">
+          Sound: ON
+        </button>
+      </div>
+    </header>
+
+    <!-- Main 12-Col Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
+
+      <!-- Left 8 Cols: 3D Viewport + Live Vector HUD + Action Deck -->
+      <div class="lg:col-span-8 space-y-3">
+
+        <!-- 3D Three.js Arena Container -->
+        <section class="glass-panel rounded-2xl p-3 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <h2 id="viewportHeading" class="text-sm font-bold text-white">3D Rainbow Court — Drag to Orbit · Scroll to Zoom</h2>
+            </div>
+
+            <!-- Camera View Presets -->
+            <div class="flex flex-wrap items-center gap-1">
+              <button type="button" data-cam="broadcast" class="cam-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border transition">Broadcast</button>
+              <button type="button" data-cam="pov" class="cam-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border transition">Player POV</button>
+              <button type="button" data-cam="top" class="cam-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border transition">All-22 Top</button>
+              <button type="button" data-cam="follow" class="cam-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border transition">Follow Ball</button>
+            </div>
+          </div>
+
+          <div id="threeContainer" class="relative rounded-xl overflow-hidden border border-slate-800 bg-slate-950 h-[360px] sm:h-[430px]">
+            <canvas id="threeCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+
+            <!-- Floating Result Banner -->
+            <div id="resultBanner" class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full text-xs sm:text-sm font-black tracking-wide shadow-lg opacity-0 transition-opacity duration-200 border">
+              PURE RAINBOW SWISH!
+            </div>
+
+            <!-- Live 3D Vector Legend Overlay -->
+            <div id="vectorLegend" class="pointer-events-none absolute top-2.5 left-2.5 rounded-xl bg-slate-950/82 border border-slate-700/70 px-2.5 py-2 text-[10px] space-y-1 backdrop-blur-sm">
+              <div class="font-bold uppercase tracking-wider text-slate-300 mb-0.5">Live 3D Vectors</div>
+              <div class="flex items-center gap-1.5"><span class="w-2.5 h-1 rounded-full bg-sky-400"></span><span class="text-slate-300">Velocity <strong id="vecVel" class="text-sky-300">29.4 ft/s</strong></span></div>
+              <div class="flex items-center gap-1.5"><span class="w-2.5 h-1 rounded-full bg-rose-500"></span><span class="text-slate-300">Gravity <strong id="vecGrav" class="text-rose-300">-32.2 ft/s²</strong></span></div>
+              <div class="flex items-center gap-1.5"><span class="w-2.5 h-1 rounded-full bg-purple-400"></span><span class="text-slate-300">Magnus Spin <strong id="vecMag" class="text-purple-300">+2.4 ft/s²</strong></span></div>
+              <div class="flex items-center gap-1.5"><span class="w-2.5 h-1 rounded-full bg-amber-400"></span><span class="text-slate-300">Wind/Drag <strong id="vecWind" class="text-amber-300">0.0 ft/s</strong></span></div>
+              <div class="flex items-center gap-1.5"><span class="w-2.5 h-1 rounded-full bg-emerald-400"></span><span class="text-slate-300">Lead/Target <strong id="vecLead" class="text-emerald-300">24.5 ft</strong></span></div>
+            </div>
+
+            <!-- Live Timing Meter Overlay (shows active lesson timing window!) -->
+            <div id="timingHud" class="pointer-events-none absolute bottom-2.5 left-2.5 right-2.5 rounded-xl bg-slate-950/85 border border-slate-700/70 px-3 py-2 backdrop-blur-sm flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span id="timingRoleBadge" class="px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">Offense</span>
+                <span id="timingLessonTitle" class="text-xs font-bold text-white">Catch-and-Shoot Window</span>
+              </div>
+              <div class="flex items-center gap-3 text-[11px]">
+                <span class="text-slate-400">Window: <strong id="timingWindowVal" class="text-amber-300">0.42 s</strong></span>
+                <span class="text-slate-400">Clock: <strong id="timingClockVal" class="text-sky-300">0.00 s</strong></span>
+                <span id="timingStatusVal" class="font-bold text-emerald-400">READY</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Primary Action Controls -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 pt-0.5">
+            <button id="btnPrimaryAction" type="button" class="sm:col-span-5 py-3 px-4 rounded-xl font-black text-sm tracking-wide text-slate-950 bg-gradient-to-r from-emerald-400 via-teal-300 to-sky-400 hover:brightness-110 transition">
+              FIRE PERFECT 3D RAINBOW
+              <span class="block text-[10px] font-semibold opacity-85">Or press Spacebar to launch / drill timing</span>
+            </button>
+
+            <button id="btnSecondaryAction" type="button" class="sm:col-span-4 py-3 px-3 rounded-xl font-bold text-xs sm:text-sm text-white bg-indigo-600/85 hover:bg-indigo-500 border border-indigo-400/40 transition">
+              RUN LIVE TIMING DRILL
+              <span class="block text-[10px] font-medium text-indigo-100 opacity-90">Defender closes out — beat the window!</span>
+            </button>
+
+            <button id="btnResetScene" type="button" class="sm:col-span-3 py-3 px-3 rounded-xl font-bold text-xs sm:text-sm text-slate-200 bg-slate-800/90 hover:bg-slate-700 border border-slate-600/70 transition">
+              Reset Scene
+            </button>
+          </div>
+
+          <!-- Vector Components Telemetry Strip -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div class="rounded-xl bg-slate-900/85 border border-slate-800 px-3 py-2">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Launch Vector v₀</div>
+              <div id="telV0" class="text-xs sm:text-sm font-extrabold text-sky-300 mt-0.5">29.5 ft/s (20.1 mph)</div>
+            </div>
+            <div class="rounded-xl bg-slate-900/85 border border-slate-800 px-3 py-2">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">3D Components (x,y,z)</div>
+              <div id="telComp" class="text-xs font-bold text-slate-200 mt-0.5 font-mono">(17.4, 23.7, 0.0)</div>
+            </div>
+            <div class="rounded-xl bg-slate-900/85 border border-slate-800 px-3 py-2">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Elevation / Peak</div>
+              <div id="telArc" class="text-xs sm:text-sm font-extrabold text-emerald-400 mt-0.5">53.4° · 16.4 ft</div>
+            </div>
+            <div class="rounded-xl bg-slate-900/85 border border-slate-800 px-3 py-2">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Flight / Spin</div>
+              <div id="telFlight" class="text-xs sm:text-sm font-extrabold text-amber-300 mt-0.5">1.35 s · 180 RPM</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Offense & Defense Timing Academy -->
+        <section class="glass-panel rounded-2xl p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold text-white flex items-center gap-2">
+                <span class="inline-block w-2 h-2 rounded-full bg-amber-400"></span>
+                Offense &amp; Defense Timing Lessons
+              </h2>
+              <p class="text-[11px] text-slate-400">Select a lesson to load its exact 3D vectors, defender spacing, and live timing drill</p>
+            </div>
+            <div class="flex items-center p-0.5 rounded-lg bg-slate-950 border border-slate-700/80">
+              <button id="filterOffense" type="button" class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-emerald-500/25 text-emerald-200 border border-emerald-400/40 transition">Offense</button>
+              <button id="filterDefense" type="button" class="px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-400 hover:text-slate-200 border border-transparent transition">Defense</button>
+            </div>
+          </div>
+
+          <div id="lessonsGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
+
+          <!-- Active Lesson Deep Breakdown -->
+          <div class="rounded-xl bg-slate-900/85 border border-slate-800 p-3 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-sky-400">Key Read &amp; Trigger</div>
+              <p id="lessonTrigger" class="text-xs text-slate-300 mt-1 leading-relaxed"></p>
+            </div>
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Vector &amp; Spacing Math</div>
+              <p id="lessonVectorMath" class="text-xs text-slate-300 mt-1 leading-relaxed"></p>
+            </div>
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Execution Cue</div>
+              <p id="lessonCue" class="text-xs text-slate-300 mt-1 leading-relaxed"></p>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Right 4 Cols: Platform-Specific Controls -->
+      <div class="lg:col-span-4 space-y-3">
+
+        <!-- HawkBall 3D Controls Panel -->
+        <section id="panelHawkball" class="glass-panel rounded-2xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-white">HawkBall 3D Controls</h2>
+            <span id="hbSpotLabel" class="text-[11px] font-bold text-sky-300">Right Wing 3 · 24.5 ft</span>
+          </div>
+
+          <!-- Quick Court Spots -->
+          <div>
+            <div class="text-[11px] font-semibold text-slate-400 mb-1.5">Court Position</div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-hbspot="paint" class="hbspot-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-200">Paint (6')</button>
+              <button type="button" data-hbspot="ft" class="hbspot-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-200">Free Throw</button>
+              <button type="button" data-hbspot="corner3" class="hbspot-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-200">Corner 3</button>
+              <button type="button" data-hbspot="wing3" class="hbspot-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-200">Wing 3</button>
+              <button type="button" data-hbspot="logo3" class="hbspot-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-200">Logo 3 (30')</button>
+              <button type="button" data-hbspot="half" class="hbspot-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-200">Half Court</button>
+            </div>
+          </div>
+
+          <!-- Distance & Angle Around Hoop -->
+          <div class="space-y-2.5 pt-1 border-t border-slate-800">
+            <div>
+              <div class="flex justify-between text-[11px] mb-1">
+                <span class="text-slate-400 font-semibold">Distance to Hoop</span>
+                <span id="lblHbDist" class="font-bold text-sky-300">24.5 ft</span>
+              </div>
+              <input id="sliderHbDist" type="range" min="4" max="45" step="0.5" value="24.5" class="w-full" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-[11px] mb-1">
+                <span class="text-slate-400 font-semibold">Court Angle (Left ↔ Right)</span>
+                <span id="lblHbBearing" class="font-bold text-emerald-300">+42° Right</span>
+              </div>
+              <input id="sliderHbBearing" type="range" min="-82" max="82" step="1" value="42" class="w-full" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-[11px] mb-1">
+                <span class="text-slate-400 font-semibold">Rainbow Entry Angle</span>
+                <span id="lblHbEntry" class="font-bold text-amber-300">49° Rainbow</span>
+              </div>
+              <input id="sliderHbEntry" type="range" min="44" max="58" step="1" value="49" class="w-full" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-[11px] mb-1">
+                <span class="text-slate-400 font-semibold">Backspin (Magnus Lift)</span>
+                <span id="lblHbSpin" class="font-bold text-purple-300">3.0 rev/s</span>
+              </div>
+              <input id="sliderHbSpin" type="range" min="0" max="5" step="0.2" value="3.0" class="w-full" />
+            </div>
+          </div>
+
+          <!-- Effort & Scoreboard -->
+          <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3 space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-slate-200">Throw Effort Feel</span>
+              <span id="hbEffortTag" class="font-extrabold text-amber-300">Full Legs + Wrist Snap</span>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-slate-400">
+              <span>Swishes: <strong id="hbMakes" class="text-emerald-400">0</strong></span>
+              <span>Timing Wins: <strong id="hbTimingWins" class="text-sky-300">0</strong></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Project Allen 3D Controls Panel -->
+        <section id="panelAllen" class="hidden glass-panel rounded-2xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-white">Project Allen #17 Controls</h2>
+            <span class="text-[11px] font-bold text-emerald-400">0.00" Lead Error</span>
+          </div>
+
+          <!-- Routes -->
+          <div>
+            <div class="text-[11px] font-semibold text-slate-400 mb-1.5">WR Route Playbook</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" data-aroute="post" class="aroute-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition text-left">Deep Post</button>
+              <button type="button" data-aroute="go" class="aroute-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition text-left">Go / Deep Bomb</button>
+              <button type="button" data-aroute="corner" class="aroute-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition text-left">Corner Fade</button>
+              <button type="button" data-aroute="slant" class="aroute-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition text-left">Quick Slant</button>
+              <button type="button" data-aroute="cross" class="aroute-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition text-left">Deep Cross</button>
+              <button type="button" data-aroute="out" class="aroute-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition text-left">Sideline Out</button>
+            </div>
+          </div>
+
+          <!-- Throw Style -->
+          <div class="pt-1 border-t border-slate-800">
+            <div class="text-[11px] font-semibold text-slate-400 mb-1.5">Arm Trajectory Mode</div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-astyle="laser" class="astyle-btn px-2 py-1.5 rounded-lg text-[11px] font-bold border transition">Laser Dart</button>
+              <button type="button" data-astyle="touch" class="astyle-btn px-2 py-1.5 rounded-lg text-[11px] font-bold border transition">Pro Touch</button>
+              <button type="button" data-astyle="rainbow" class="astyle-btn px-2 py-1.5 rounded-lg text-[11px] font-bold border transition">Moonball</button>
+            </div>
+          </div>
+
+          <!-- Stadium Wind & QB Pocket Rollout -->
+          <div class="space-y-2.5 pt-1 border-t border-slate-800">
+            <div>
+              <div class="flex justify-between text-[11px] mb-1">
+                <span class="text-slate-400 font-semibold">Buffalo Crosswind Vector</span>
+                <span id="lblAllenWind" class="font-bold text-amber-300">12 mph →</span>
+              </div>
+              <input id="sliderAllenWind" type="range" min="-25" max="25" step="1" value="12" class="w-full" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-[11px] mb-1">
+                <span class="text-slate-400 font-semibold">QB #17 Pocket Rollout</span>
+                <span id="lblAllenRoll" class="font-bold text-sky-300">Center Pocket</span>
+              </div>
+              <input id="sliderAllenRoll" type="range" min="-14" max="14" step="1" value="0" class="w-full" />
+            </div>
+          </div>
+
+          <!-- Allen Scoreboard -->
+          <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3 space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-slate-200">Next-Gen Pass Log</span>
+              <span id="allenLeadTag" class="font-extrabold text-emerald-400">+12.4 yd lead</span>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-slate-400">
+              <span>Completions: <strong id="allenComps" class="text-emerald-400">0/0</strong></span>
+              <span>TDs: <strong id="allenTDs" class="text-amber-400">0</strong></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- O-Block 300 Reverse-Turnover Blocking Panel -->
+        <section id="panelOBlock" class="hidden glass-panel rounded-2xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-white">O-Block 300 Blocking Engine</h2>
+            <span class="text-[11px] font-bold text-amber-400">Reverse Turnovers</span>
+          </div>
+
+          <!-- Blocking Scheme Selector -->
+          <div>
+            <div class="text-[11px] font-semibold text-slate-400 mb-1.5">300-Series Blocking Scheme</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" data-obscheme="wallLeft" class="obscheme-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition text-left">300 Wall Left</button>
+              <button type="button" data-obscheme="wallRight" class="obscheme-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition text-left">300 Wall Right</button>
+              <button type="button" data-obscheme="wedge" class="obscheme-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition text-left">300 Wedge Seam</button>
+              <button type="button" data-obscheme="crackback" class="obscheme-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition text-left">300 Crack-Back</button>
+            </div>
+          </div>
+
+          <!-- Leverage & Pursuit Sliders -->
+          <div class="space-y-2.5 pt-1 border-t border-slate-800">
+            <div>
+              <div class="flex justify-between text-[11px] mb-1">
+                <span class="text-slate-400 font-semibold">Pad-Level Leverage Force</span>
+                <span id="lblObLeverage" class="font-bold text-amber-300">92% Seal</span>
+              </div>
+              <input id="sliderObLeverage" type="range" min="60" max="100" step="1" value="92" class="w-full" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-[11px] mb-1">
+                <span class="text-slate-400 font-semibold">Defender Pursuit Speed</span>
+                <span id="lblObPursuit" class="font-bold text-rose-300">18.5 mph</span>
+              </div>
+              <input id="sliderObPursuit" type="range" min="15" max="22" step="0.5" value="18.5" class="w-full" />
+            </div>
+          </div>
+
+          <!-- O-Block 300 Scoreboard -->
+          <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3 space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-slate-200">Reverse-Turnover Wall Status</span>
+              <span id="obAlleyTag" class="font-extrabold text-emerald-400">Alley Open (+8.5 yds)</span>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-slate-400">
+              <span>Blocks Sealed: <strong id="obSealed" class="text-amber-400">0/5</strong></span>
+              <span>Reverse TDs: <strong id="obTDs" class="text-emerald-400">0</strong></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Realistic Vector Physics Reference Card -->
+        <section class="glass-panel rounded-2xl p-3.5 space-y-2">
+          <h2 class="text-sm font-bold text-white">Real-Time Vector Equations</h2>
+          <div id="vectorEquations" class="text-[11px] text-slate-300 space-y-1.5 leading-relaxed">
+            <p><strong class="text-sky-300">Velocity (v):</strong> Splits into horizontal drive <code class="text-sky-200">v·cos(θ)</code> and vertical lift <code class="text-sky-200">v·sin(θ)</code>.</p>
+            <p><strong class="text-purple-300">Magnus Spin (Fₘ):</strong> Backspin creates upward pressure differential <code class="text-purple-200">aₘ = k·(ω × v)</code>, softening rim entry.</p>
+            <p><strong class="text-amber-300">Wind &amp; Lead (Δr):</strong> Solver pre-aims opposite the wind drift vector so the ball curves back onto target in stride.</p>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const G = 32.174; // ft/s^2
+
+      // --- Timing Lessons Catalog (Offense & Defense for BOTH platforms) ---
+      const LESSONS = {
+        hawkball: {
+          offense: [
+            {
+              id: 'hb_off_catch',
+              title: 'Catch-and-Shoot Closeout',
+              role: 'Offense',
+              windowSec: 0.45,
+              dist: 24.5, bearing: 42, entry: 49, spin: 3.2,
+              trigger: 'Watch the defender start their sprint from 11 ft away. You have 0.45 s from catch to release before their hand enters your 3.5 ft contest cylinder.',
+              math: 'Closeout velocity is 21 ft/s. Shooting at 53.5° clears a 8.6 ft contest reach when released within 0.45 s.',
+              cue: 'Pre-load your hips before the ball arrives—no extra dip. Hit Spacebar or Run Timing Drill to beat the closeout!'
+            },
+            {
+              id: 'hb_off_higharc',
+              title: 'Rainbow Over 7-Footer',
+              role: 'Offense',
+              windowSec: 0.55,
+              dist: 14.0, bearing: 18, entry: 56, spin: 3.8,
+              trigger: 'A 7-foot rim protector closes to 4.5 ft with a 9.5 ft vertical reach. Standard flat arcs get swatted.',
+              math: 'Raising entry angle to 56° lifts launch angle to 63.8°, clearing the blocker by +1.9 ft while adding 3.8 rev/s Magnus backspin.',
+              cue: 'Elevate your elbow well above eyebrow level and snap high—watch the purple Magnus vector lift the arc softly into the cylinder.'
+            },
+            {
+              id: 'hb_off_deep',
+              title: 'Logo 3 Rhythm Transfer',
+              role: 'Offense',
+              windowSec: 0.60,
+              dist: 30.0, bearing: -24, entry: 48, spin: 2.8,
+              trigger: 'Deep defender drops under the screen. Release on the upward rise of your jump to transfer 75% leg velocity into the ball.',
+              math: 'Requires 32.8 ft/s (22.4 mph) launch vector and 19.6 ft apex; early release timing avoids flat line-drive misses.',
+              cue: 'Keep a fluid one-motion rise—let the cyan velocity vector do the heavy lifting instead of pushing with your shoulder.'
+            }
+          ],
+          defense: [
+            {
+              id: 'hb_def_closeout',
+              title: 'Closeout Chop & Contest',
+              role: 'Defense',
+              windowSec: 0.50,
+              dist: 23.8, bearing: -45, entry: 49, spin: 3.0,
+              trigger: 'Sprint 70% of the gap, then chop your feet in the final 4 ft so your momentum vector stops cleanly outside the shooter’s landing zone.',
+              math: 'Closing 11 ft in 0.50 s forces a +4° rush on the shooter’s launch vector without committing a landing-space foul.',
+              cue: 'Run the Timing Drill and observe the red defender contest cone—high hand up on the shooting-eye side right at release.'
+            },
+            {
+              id: 'hb_def_help',
+              title: 'Weak-Side Vertical Contest',
+              role: 'Defense',
+              windowSec: 0.35,
+              dist: 9.0, bearing: 55, entry: 51, spin: 2.5,
+              trigger: 'Read the shooter’s gather step in the paint. Jump straight up (verticality vector) 0.15 s before release so you peak at their release height.',
+              math: 'A vertical jump reaching 9.3 ft shrinks the shooter’s clean launch window from 14° down to 4°.',
+              cue: 'Stay vertical—do not swipe forward. Watch the shooter’s launch vector fight for clearance over the defender’s apex.'
+            },
+            {
+              id: 'hb_def_trail',
+              title: 'Corner 3 Fly-By Recovery',
+              role: 'Defense',
+              windowSec: 0.42,
+              dist: 22.3, bearing: 78, entry: 50, spin: 3.2,
+              trigger: 'Trailing around a baseline pin-down screen—aim your closeout vector to the shooter’s top shoulder to take away the clean sightline.',
+              math: 'Short-corner distance (22.3 ft) cuts flight time to 1.29 s, meaning late contests must disrupt the gather, not the peak.',
+              cue: 'Contest the shooting hand early without biting on the shot fake.'
+            }
+          ]
+        },
+        allen: {
+          offense: [
+            {
+              id: 'al_off_anticipation',
+              title: 'Anticipation Before the Break',
+              role: 'Offense',
+              windowSec: 1.15,
+              route: 'post', style: 'laser', wind: 10, roll: 0,
+              trigger: 'Fire the football BEFORE the WR plants their outside foot at 14 yards. By the time the 1.25 s laser arrives, the WR has stacked the CB.',
+              math: 'WR moves at 9.6 yds/s; throwing 0.25 s early adds +2.4 yds of separation before the Free Safety can close.',
+              cue: 'Watch the emerald Lead Vector lock onto the future post landmark well ahead of the WR—trust the math and fire early!'
+            },
+            {
+              id: 'al_off_window',
+              title: '2-High Seam Split (62 mph)',
+              role: 'Offense',
+              windowSec: 1.40,
+              route: 'cross', style: 'laser', wind: -14, roll: 6,
+              trigger: 'Roll right to widen the throwing lane, then rip a 60+ mph laser across the middle before the Free Safety’s pursuit vector closes the window.',
+              math: 'High velocity cuts flight time by 0.32 s, reducing defender reaction travel by nearly 3 yards.',
+              cue: 'Notice the amber Wind Vector pushing left—Allen automatically aims upwind so the spiral rides the breeze onto the WR’s chest.'
+            },
+            {
+              id: 'al_off_moonball',
+              title: 'Over-the-Shoulder Bucket Bomb',
+              role: 'Offense',
+              windowSec: 1.75,
+              route: 'go', style: 'rainbow', wind: 16, roll: -5,
+              trigger: 'Once the WR gets even with the CB’s hip at 18 yards, launch a 38° Moonball that peaks at 45+ ft and drops vertically into the bucket.',
+              math: 'Steep 38° descent angle clears the CB’s 9 ft outstretched hand by +6.5 ft while landing softly in stride.',
+              cue: 'Switch to Follow Ball or Player POV camera to watch the ball arc cleanly over the trailing cornerback!'
+            }
+          ],
+          defense: [
+            {
+              id: 'al_def_break',
+              title: 'CB Hip-Turn & Ball-Break Timing',
+              role: 'Defense',
+              windowSec: 0.48,
+              route: 'out', style: 'touch', wind: 8, roll: 0,
+              trigger: 'Read #17’s front shoulder drop and hip torque—that triggers the throw 0.18 s before the ball leaves his hand.',
+              math: 'A 15-yard sideline Out has a ~1.1 s flight time; breaking on the QB’s gather lets a CB close 8+ yards.',
+              cue: 'Watch the CB’s pursuit vector during the drill: notice how a Pro Touch arc gives the DB a longer window than a Laser Dart.'
+            },
+            {
+              id: 'al_def_safety',
+              title: 'Free Safety Roof & Pursuit Angle',
+              role: 'Defense',
+              windowSec: 1.30,
+              route: 'corner', style: 'rainbow', wind: 12, roll: 4,
+              trigger: 'Stay deeper than the deepest threat until the QB’s eyes lock on the Corner Fade, then take a straight intercept vector to the back pylon.',
+              math: 'A 1.8 s Moonball gives the Free Safety time to cover 14 yards—but only if they break immediately on launch.',
+              cue: 'Switch to All-22 Top camera to see the Free Safety’s angle vs the emerald target reticle.'
+            },
+            {
+              id: 'al_def_under',
+              title: 'Slant-Lane Jump Timing',
+              role: 'Defense',
+              windowSec: 0.65,
+              route: 'slant', style: 'laser', wind: 0, roll: 0,
+              trigger: 'Quick Slant hits in 0.65 s—linebackers must widen their hook-zone drop into the QB’s throwing lane right at the 3-step drop.',
+              math: 'At 58 mph, the ball covers 15 yards in just 0.53 s; defenders cannot react after release—they must anticipate the lane.',
+              cue: 'Use the 3D Vectors overlay to see how flat the cyan Velocity Vector stays on a Quick Slant.'
+            }
+          ]
+        },
+        oblock: {
+          offense: [
+            {
+              id: 'ob_off_wall',
+              title: 'Hip-Flip & Sideline Wall Seal',
+              role: 'Offense',
+              windowSec: 0.45,
+              scheme: 'wallLeft', leverage: 94, pursuit: 18.5,
+              trigger: 'The instant possession flips, blockers have 0.45 s to flip their hips 180° and establish inside leverage before pursuing defenders cross their face.',
+              math: 'At 18.5 mph pursuit (9.0 yds/s), delaying your hip-flip by 0.3 s loses 2.7 yds of angle—forcing a chase instead of a clean seal.',
+              cue: 'Hit Run O-Block 300 Reversal and watch the 5 gold blockers mirror the crimson pursuit vectors to open the emerald sideline alley!'
+            },
+            {
+              id: 'ob_off_crack',
+              title: '300 Crack-Back Edge Seal',
+              role: 'Offense',
+              windowSec: 0.55,
+              scheme: 'crackback', leverage: 96, pursuit: 19.5,
+              trigger: 'When the ballcarrier reverses field away from heavy pursuit, the outside WR peels back at a 45° intercept vector to pin the edge contain defender inside.',
+              math: 'Peeling back at 45° squares your pads perpendicular to the defender’s momentum vector, maximizing impulse transfer without clipping.',
+              cue: 'Watch the lead blocker’s cyan Leverage Vector intersect the edge defender right before the carrier hits the corner.'
+            },
+            {
+              id: 'ob_off_wedge',
+              title: '300 Wedge Double-Team Sync',
+              role: 'Offense',
+              windowSec: 0.50,
+              scheme: 'wedge', leverage: 90, pursuit: 18.0,
+              trigger: 'Two interior blockers lock shoulder-to-shoulder at a 30° V-angle to split the middle pursuit lane while the carrier presses the hip of the lead wedge.',
+              math: 'Synchronizing pad contact within 0.12 s doubles effective blocking mass and opens a 7.5-yard vertical seam straight to the end zone.',
+              cue: 'Switch to All-22 Top camera to see the V-wedge carve clean separation through the center of the field.'
+            }
+          ],
+          defense: [
+            {
+              id: 'ob_def_contain',
+              title: 'Edge-Contain Squeeze Timing',
+              role: 'Defense',
+              windowSec: 0.40,
+              scheme: 'wallRight', leverage: 82, pursuit: 20.5,
+              trigger: 'On a reverse turnover, the widest defender must immediately keep outside-arm free and squeeze the alley inward within 0.40 s—never duck inside the wall.',
+              math: 'Holding the outside boundary forces the ballcarrier to cut back into 4 converging pursuit vectors instead of winning the sideline race.',
+              cue: 'Raise Defender Pursuit Speed to 21 mph and lower Pad Leverage to see how fast a squeezed edge collapses the return lane.'
+            },
+            {
+              id: 'ob_def_rip',
+              title: 'Rip-Through & Shed Angle',
+              role: 'Defense',
+              windowSec: 0.38,
+              scheme: 'wedge', leverage: 78, pursuit: 20.0,
+              trigger: 'Attack the blocker’s outside half-man rather than running straight into their chest pads; strike and rip upward at 0.38 s before they lock hands.',
+              math: 'Hitting the outside shoulder reduces blocker leverage efficiency by ~30%, preserving 75% of your closing pursuit velocity.',
+              cue: 'Observe the crimson pursuit vectors bending around the gold O-Block 300 wall.'
+            },
+            {
+              id: 'ob_def_funnel',
+              title: 'Backside Pursuit Funnel',
+              role: 'Defense',
+              windowSec: 0.65,
+              scheme: 'crackback', leverage: 85, pursuit: 19.0,
+              trigger: 'Backside defenders take a deeper 35° angle toward the far hash rather than chasing the carrier’s heels, cutting off the reverse cutback lane.',
+              math: 'A 35° deep-funnel angle saves 6.4 yards of travel distance compared to flat-line heel chasing.',
+              cue: 'Watch the backside crimson arrows converge ahead of the carrier’s emerald alley vector.'
+            }
+          ]
+        }
+      };
+
+      // --- Master State ---
+      const state = {
+        platform: 'hawkball', // 'hawkball' | 'allen'
+        cameraMode: 'broadcast', // 'broadcast' | 'pov' | 'top' | 'follow'
+        vectorMode: 'all', // 'all' | 'core' | 'off'
+        lessonSide: 'offense', // 'offense' | 'defense'
+        activeLessonId: 'hb_off_catch',
+        soundEnabled: true,
+
+        // Orbit camera spherical coordinates around lookAt target
+        orbitYaw: 0.55,
+        orbitPitch: 0.34,
+        orbitDist: 44,
+        isOrbiting: false,
+        lastPointer: null,
+
+        // HawkBall 3D state
+        hb: {
+          dist: 24.5,
+          bearingDeg: 42,
+          entryDeg: 49,
+          spinRps: 3.0,
+          releaseH: 7.5,
+          makes: 0,
+          timingWins: 0,
+          drillActive: false,
+          drillClock: 0,
+          defenderDist: 11.0,
+          ball: null,
+          trailPts: [],
+          sol: null
+        },
+
+        // Project Allen 3D state
+        al: {
+          routeKey: 'post',
+          styleKey: 'laser',
+          windMph: 12,
+          rolloutYds: 0,
+          completions: 0,
+          tds: 0,
+          phase: 'ready', // 'ready' | 'running' | 'in_flight' | 'caught'
+          playTime: 0,
+          autoThrow: false,
+          wrPos: { x: 0, z: 0 },
+          cbPos: { x: 0, z: 0 },
+          fsPos: { x: 0, z: 0 },
+          ball: null,
+          trailPts: [],
+          sol: null
+        },
+
+        // O-Block 300 Reverse-Turnover Blocking state
+        ob: {
+          scheme: 'wallLeft', // 'wallLeft' | 'wallRight' | 'wedge' | 'crackback'
+          leveragePct: 92,
+          pursuitMph: 18.5,
+          phase: 'ready', // 'ready' | 'active' | 'td' | 'tackled'
+          clock: 0,
+          sealedCount: 0,
+          reverseTDs: 0,
+          carrier: { x: 42, z: 4, vx: 0, vz: 0 },
+          blockers: [],
+          defenders: [],
+          alleyPts: []
+        },
+
+        bannerTimer: null
+      };
+
+      // --- Web Audio API ---
+      let audioCtx = null;
+      function ensureAudio() {
+        if (!state.soundEnabled) return null;
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        return audioCtx;
+      }
+
+      function playSound(type) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        if (type === 'launch') {
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.type = 'sine';
+          o.frequency.setValueAtTime(190, now);
+          o.frequency.exponentialRampToValueAtTime(440, now + 0.12);
+          g.gain.setValueAtTime(0.11, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+          o.connect(g).connect(ctx.destination);
+          o.start(now);
+          o.stop(now + 0.14);
+        } else if (type === 'score') {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+            const o = ctx.createOscillator();
+            const g = ctx.createGain();
+            o.type = 'triangle';
+            o.frequency.setValueAtTime(f, now + idx * 0.045);
+            g.gain.setValueAtTime(0.08, now + idx * 0.045);
+            g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.045 + 0.28);
+            o.connect(g).connect(ctx.destination);
+            o.start(now + idx * 0.045);
+            o.stop(now + idx * 0.045 + 0.3);
+          });
+        } else if (type === 'snap') {
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.type = 'triangle';
+          o.frequency.setValueAtTime(160, now);
+          o.frequency.exponentialRampToValueAtTime(70, now + 0.08);
+          g.gain.setValueAtTime(0.14, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          o.connect(g).connect(ctx.destination);
+          o.start(now);
+          o.stop(now + 0.1);
+        }
+      }
+
+      // --- Three.js Setup ---
+      const container = document.getElementById('threeContainer');
+      const canvas = document.getElementById('threeCanvas');
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x060b16);
+      scene.fog = new THREE.FogExp2(0x060b16, 0.0042);
+
+      const camera = new THREE.PerspectiveCamera(48, 16 / 9, 0.2, 500);
+
+      // Lights
+      const hemiLight = new THREE.HemisphereLight(0xcbe8ff, 0x101c33, 0.85);
+      scene.add(hemiLight);
+
+      const dirLight = new THREE.DirectionalLight(0xffffff, 1.05);
+      dirLight.position.set(25, 48, 25);
+      dirLight.castShadow = true;
+      dirLight.shadow.mapSize.width = 1024;
+      dirLight.shadow.mapSize.height = 1024;
+      scene.add(dirLight);
+
+      const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.45);
+      rimLight.position.set(-30, 20, -25);
+      scene.add(rimLight);
+
+      // Root Groups for Each 3D Platform
+      const hbGroup = new THREE.Group();
+      const alGroup = new THREE.Group();
+      const obGroup = new THREE.Group();
+      scene.add(hbGroup);
+      scene.add(alGroup);
+      scene.add(obGroup);
+
+      // --- Helper: Create Articulated 3D Player Mesh ---
+      function createPlayerMesh(jerseyColor, accentColor, heightFt) {
+        const g = new THREE.Group();
+        const scale = heightFt / 6.3;
+
+        const bodyMat = new THREE.MeshStandardMaterial({ color: jerseyColor, roughness: 0.45, metalness: 0.15 });
+        const skinMat = new THREE.MeshStandardMaterial({ color: 0xe2b89b, roughness: 0.6 });
+        const trimMat = new THREE.MeshStandardMaterial({ color: accentColor, roughness: 0.35, emissive: accentColor, emissiveIntensity: 0.18 });
+
+        // Legs
+        const legGeo = new THREE.CylinderGeometry(0.24 * scale, 0.2 * scale, 2.7 * scale, 10);
+        const legL = new THREE.Mesh(legGeo, trimMat);
+        legL.position.set(-0.32 * scale, 1.35 * scale, 0);
+        const legR = new THREE.Mesh(legGeo, trimMat);
+        legR.position.set(0.32 * scale, 1.35 * scale, 0);
+        g.add(legL, legR);
+
+        // Torso
+        const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.62 * scale, 0.48 * scale, 2.1 * scale, 12), bodyMat);
+        torso.position.set(0, 3.65 * scale, 0);
+        torso.castShadow = true;
+        g.add(torso);
+
+        // Head / Helmet
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.45 * scale, 14, 14), skinMat);
+        head.position.set(0, 5.25 * scale, 0);
+        g.add(head);
+
+        // Raised Arm (for shooting / contesting)
+        const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.16 * scale, 0.14 * scale, 2.1 * scale, 8), bodyMat);
+        arm.position.set(0.65 * scale, 5.1 * scale, 0.2 * scale);
+        arm.rotation.z = -0.18;
+        g.add(arm);
+
+        // Ground Ring
+        const ring = new THREE.Mesh(
+          new THREE.RingGeometry(0.95, 1.25, 24),
+          new THREE.MeshBasicMaterial({ color: accentColor, side: THREE.DoubleSide, transparent: true, opacity: 0.7 })
+        );
+        ring.rotation.x = -Math.PI / 2;
+        ring.position.y = 0.06;
+        g.add(ring);
+
+        return g;
+      }
+
+      // --- Shared 3D Vector Arrows ---
+      function makeVectorArrow(hexColor) {
+        return new THREE.ArrowHelper(
+          new THREE.Vector3(0, 1, 0),
+          new THREE.Vector3(0, 0, 0),
+          3,
+          hexColor,
+          0.95,
+          0.55
+        );
+      }
+
+      const vecGroup = new THREE.Group();
+      const arrowVel = makeVectorArrow(0x38bdf8);   // Velocity (cyan)
+      const arrowGrav = makeVectorArrow(0xf43f5e);  // Gravity (crimson)
+      const arrowMag = makeVectorArrow(0xc084fc);   // Magnus spin lift (purple)
+      const arrowWind = makeVectorArrow(0xfbbf24);  // Wind/Drag (amber)
+      const arrowLead = makeVectorArrow(0x34d399);  // Lead / Target (emerald)
+      vecGroup.add(arrowVel, arrowGrav, arrowMag, arrowWind, arrowLead);
+      scene.add(vecGroup);
+
+      function updateVectorArrow(arrow, origin, dirVec, length, visible) {
+        if (!visible || length < 0.15) {
+          arrow.visible = false;
+          return;
+        }
+        arrow.visible = true;
+        arrow.position.copy(origin);
+        arrow.setDirection(dirVec.clone().normalize());
+        const clamped = Math.min(18, Math.max(0.8, length));
+        arrow.setLength(clamped, Math.min(1.5, clamped * 0.28), Math.min(0.8, clamped * 0.16));
+      }
+
+      // ============================================================
+      // BUILD HAWKBALL 3D ARENA (1 unit = 1 foot; Hoop at (0, 10, 0))
+      // ============================================================
+      function buildHawkBallScene() {
+        // Hardwood Court Texture via offscreen canvas
+        const c = document.createElement('canvas');
+        c.width = 1024;
+        c.height = 1024;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#18243d';
+        ctx.fillRect(0, 0, 1024, 1024);
+
+        // Subtle plank stripes
+        for (let i = 0; i < 64; i++) {
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.025)' : 'rgba(0,0,0,0.03)';
+          ctx.fillRect(i * 16, 0, 16, 1024);
+        }
+
+        // Court lines (50ft wide x 47ft deep; hoop at x=25, y=5.25 from baseline)
+        const sx = 1024 / 50;
+        const sy = 1024 / 47;
+        const tx = (ftX) => (ftX + 25) * sx;
+        const ty = (ftZ) => (ftZ + 5.25) * sy;
+
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.7)';
+        ctx.lineWidth = 5;
+        ctx.strokeRect(4, 4, 1016, 1016);
+
+        // Paint / Key (16ft x 19ft)
+        ctx.fillStyle = 'rgba(14, 165, 233, 0.14)';
+        ctx.fillRect(tx(-8), 0, 16 * sx, 19 * sy);
+        ctx.strokeRect(tx(-8), 0, 16 * sx, 19 * sy);
+
+        // Free throw circle
+        ctx.beginPath();
+        ctx.arc(tx(0), 19 * sy, 6 * sx, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // 3-Point Arc (23.75 ft around hoop at (0, 5.25))
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 6;
+        const cornerZ = Math.sqrt(23.75 * 23.75 - 22 * 22);
+        const arcAng = Math.acos(22 / 23.75);
+        ctx.beginPath();
+        ctx.moveTo(tx(-22), 0);
+        ctx.lineTo(tx(-22), ty(cornerZ));
+        ctx.arc(tx(0), ty(0), 23.75 * sx, Math.PI - arcAng, arcAng, true);
+        ctx.lineTo(tx(22), 0);
+        ctx.stroke();
+
+        const courtTex = new THREE.CanvasTexture(c);
+        const courtMesh = new THREE.Mesh(
+          new THREE.PlaneGeometry(50, 47),
+          new THREE.MeshStandardMaterial({ map: courtTex, roughness: 0.55, metalness: 0.1 })
+        );
+        courtMesh.rotation.x = -Math.PI / 2;
+        courtMesh.position.set(0, 0, 47 / 2 - 5.25); // so hoop is at z = 0, baseline at z = -5.25
+        courtMesh.receiveShadow = true;
+        hbGroup.add(courtMesh);
+
+        // Stanchion & Glass Backboard (at z = -1.25)
+        const poleMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.5, roughness: 0.4 });
+        const pole = new THREE.Mesh(new THREE.BoxGeometry(0.9, 11.8, 0.9), poleMat);
+        pole.position.set(0, 5.9, -4.4);
+        hbGroup.add(pole);
+
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.7, 3.2), poleMat);
+        arm.position.set(0, 11.2, -2.85);
+        hbGroup.add(arm);
+
+        const board = new THREE.Mesh(
+          new THREE.BoxGeometry(6.0, 3.5, 0.18),
+          new THREE.MeshPhysicalMaterial({ color: 0xdbeafe, transparent: true, opacity: 0.35, roughness: 0.1, metalness: 0.1 })
+        );
+        board.position.set(0, 11.25, -1.25);
+        hbGroup.add(board);
+
+        // Backboard outer frame + shooter's square
+        const frameEdges = new THREE.LineSegments(
+          new THREE.EdgesGeometry(new THREE.BoxGeometry(6.0, 3.5, 0.2)),
+          new THREE.LineBasicMaterial({ color: 0xffffff })
+        );
+        frameEdges.position.copy(board.position);
+        hbGroup.add(frameEdges);
+
+        const sqEdges = new THREE.LineSegments(
+          new THREE.EdgesGeometry(new THREE.BoxGeometry(2.0, 1.5, 0.22)),
+          new THREE.LineBasicMaterial({ color: 0xf97316 })
+        );
+        sqEdges.position.set(0, 10.65, -1.23);
+        hbGroup.add(sqEdges);
+
+        // 3D Orange Rim (radius 0.75 ft at (0, 10, 0))
+        const rim = new THREE.Mesh(
+          new THREE.TorusGeometry(0.75, 0.06, 12, 32),
+          new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.3, metalness: 0.4 })
+        );
+        rim.rotation.x = Math.PI / 2;
+        rim.position.set(0, 10.0, 0);
+        hbGroup.add(rim);
+
+        // 3D Net (wireframe tapered cylinder)
+        const net = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.74, 0.45, 1.45, 14, 4, true),
+          new THREE.MeshBasicMaterial({ color: 0xe2e8f0, wireframe: true, transparent: true, opacity: 0.55 })
+        );
+        net.position.set(0, 9.25, 0);
+        hbGroup.add(net);
+
+        // Shooter & Closing Defender
+        hbGroup.userData.shooter = createPlayerMesh(0x0284c7, 0x38bdf8, 6.4);
+        hbGroup.userData.defender = createPlayerMesh(0xdc2626, 0xf87171, 6.8);
+        hbGroup.add(hbGroup.userData.shooter, hbGroup.userData.defender);
+
+        // Defender Contest Cylinder
+        const contestCyl = new THREE.Mesh(
+          new THREE.CylinderGeometry(3.2, 3.2, 9.2, 24, 1, true),
+          new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.12, side: THREE.DoubleSide })
+        );
+        contestCyl.position.y = 4.6;
+        hbGroup.userData.defender.add(contestCyl);
+
+        // 3D Basketball
+        const bBall = new THREE.Mesh(
+          new THREE.SphereGeometry(0.42, 20, 20),
+          new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.45, metalness: 0.08 })
+        );
+        bBall.castShadow = true;
+        hbGroup.add(bBall);
+        hbGroup.userData.ball = bBall;
+
+        // Perfect Rainbow Ghost Arc Line
+        const arcGeo = new THREE.BufferGeometry();
+        const arcMat = new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.9 });
+        const arcLine = new THREE.Line(arcGeo, arcMat);
+        hbGroup.add(arcLine);
+        hbGroup.userData.arcLine = arcLine;
+
+        // Live Ball Trail Line
+        const trailGeo = new THREE.BufferGeometry();
+        const trailLine = new THREE.Line(trailGeo, new THREE.LineBasicMaterial({ color: 0xfbbf24 }));
+        hbGroup.add(trailLine);
+        hbGroup.userData.trailLine = trailLine;
+      }
+
+      // ============================================================
+      // BUILD PROJECT ALLEN 3D STADIUM (1 unit = 1 yard; X = downfield 0..110, Z = width -26.65..+26.65)
+      // ============================================================
+      function buildAllenScene() {
+        const c = document.createElement('canvas');
+        c.width = 2048;
+        c.height = 1024;
+        const ctx = c.getContext('2d');
+
+        // Turf stripes every 5 yards across 110 yards
+        const sx = 2048 / 110;
+        for (let yd = 0; yd < 100; yd += 5) {
+          ctx.fillStyle = (yd / 5) % 2 === 0 ? '#0b4a2b' : '#093d23';
+          ctx.fillRect(yd * sx, 0, 5 * sx + 2, 1024);
+        }
+        // Royal Blue End Zone (100..110)
+        ctx.fillStyle = '#1e3a8a';
+        ctx.fillRect(100 * sx, 0, 10 * sx, 1024);
+
+        ctx.save();
+        ctx.translate(105 * sx, 512);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        ctx.font = '900 96px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('BUFFALO END ZONE', 0, 0);
+        ctx.restore();
+
+        // Yard lines & numbers
+        ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(2, 2, 2044, 1020);
+        ctx.font = '800 44px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        for (let yd = 5; yd <= 100; yd += 5) {
+          ctx.strokeStyle = yd === 100 ? '#ffffff' : 'rgba(255,255,255,0.32)';
+          ctx.lineWidth = yd === 100 ? 8 : 3;
+          ctx.beginPath();
+          ctx.moveTo(yd * sx, 0);
+          ctx.lineTo(yd * sx, 1024);
+          ctx.stroke();
+
+          if (yd % 10 === 0 && yd < 100) {
+            const num = yd <= 50 ? String(yd) : String(100 - yd);
+            ctx.fillStyle = 'rgba(255,255,255,0.45)';
+            ctx.fillText(num, yd * sx, 115);
+            ctx.fillText(num, yd * sx, 935);
+          }
+        }
+
+        // Line of Scrimmage at X = 35 (Blue) & 1st Down at X = 45 (Gold)
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 10;
+        ctx.beginPath(); ctx.moveTo(35 * sx, 0); ctx.lineTo(35 * sx, 1024); ctx.stroke();
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 8;
+        ctx.beginPath(); ctx.moveTo(45 * sx, 0); ctx.lineTo(45 * sx, 1024); ctx.stroke();
+
+        const fieldTex = new THREE.CanvasTexture(c);
+        const fieldMesh = new THREE.Mesh(
+          new THREE.PlaneGeometry(110, 53.3),
+          new THREE.MeshStandardMaterial({ map: fieldTex, roughness: 0.85, metalness: 0.05 })
+        );
+        fieldMesh.rotation.x = -Math.PI / 2;
+        fieldMesh.position.set(55, 0, 0);
+        fieldMesh.receiveShadow = true;
+        alGroup.add(fieldMesh);
+
+        // Yellow Goal Post at back of End Zone (x = 110)
+        const postMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.35, metalness: 0.3 });
+        const basePost = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.2, 3.3, 10), postMat);
+        basePost.position.set(110, 1.65, 0);
+        const crossBar = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 6.2, 10), postMat);
+        crossBar.rotation.x = Math.PI / 2;
+        crossBar.position.set(110, 3.3, 0);
+        const upL = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 8.5, 10), postMat);
+        upL.position.set(110, 7.5, -3.1);
+        const upR = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 8.5, 10), postMat);
+        upR.position.set(110, 7.5, 3.1);
+        alGroup.add(basePost, crossBar, upL, upR);
+
+        // 3D Players (scaled cleanly to yard units: 1 yd = 3 ft -> height ~2.2 units)
+        const qb = createPlayerMesh(0x1d4ed8, 0x38bdf8, 2.3);
+        const wr = createPlayerMesh(0x059669, 0x34d399, 2.2);
+        const cb = createPlayerMesh(0xb91c1c, 0xfca5a5, 2.15);
+        const fs = createPlayerMesh(0x991b1b, 0xf87171, 2.2);
+        alGroup.add(qb, wr, cb, fs);
+        alGroup.userData.qb = qb;
+        alGroup.userData.wr = wr;
+        alGroup.userData.cb = cb;
+        alGroup.userData.fs = fs;
+
+        // 3D Prolate Spheroid Football
+        const fbGeo = new THREE.SphereGeometry(0.36, 16, 16);
+        fbGeo.scale(1.6, 0.9, 0.9);
+        const fb = new THREE.Mesh(
+          fbGeo,
+          new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.5, emissive: 0x451a03, emissiveIntensity: 0.25 })
+        );
+        alGroup.add(fb);
+        alGroup.userData.ball = fb;
+
+        // Glowing Target Reticle Ring on Turf
+        const reticle = new THREE.Mesh(
+          new THREE.RingGeometry(1.1, 1.55, 28),
+          new THREE.MeshBasicMaterial({ color: 0x34d399, side: THREE.DoubleSide })
+        );
+        reticle.rotation.x = -Math.PI / 2;
+        reticle.position.y = 0.08;
+        alGroup.add(reticle);
+        alGroup.userData.reticle = reticle;
+
+        // Predicted Pass Arc & Route Line
+        const passArcLine = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x38bdf8 }));
+        const routeLine = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xfbbf24 }));
+        const fbTrail = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xf97316 }));
+        alGroup.add(passArcLine, routeLine, fbTrail);
+        alGroup.userData.passArcLine = passArcLine;
+        alGroup.userData.routeLine = routeLine;
+        alGroup.userData.fbTrail = fbTrail;
+      }
+
+      function buildOBlockScene() {
+        // 5 Offensive Blockers (Gold/Blue O-Block 300 unit), 1 Ballcarrier (Emerald), 5 Pursuing Defenders (Crimson)
+        obGroup.userData.carrier = createPlayerMesh(0x059669, 0x34d399, 2.25);
+        obGroup.add(obGroup.userData.carrier);
+
+        // Football carried by ballcarrier
+        const fbGeo = new THREE.SphereGeometry(0.32, 14, 14);
+        fbGeo.scale(1.5, 0.9, 0.9);
+        const carriedBall = new THREE.Mesh(
+          fbGeo,
+          new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.45, emissive: 0x78350f, emissiveIntensity: 0.25 })
+        );
+        carriedBall.position.set(0.45, 1.45, 0.25);
+        obGroup.userData.carrier.add(carriedBall);
+
+        obGroup.userData.blockers = [];
+        obGroup.userData.defenders = [];
+        obGroup.userData.blkArrows = [];
+        obGroup.userData.defArrows = [];
+
+        for (let i = 0; i < 5; i++) {
+          const blk = createPlayerMesh(0xd97706, 0xfbbf24, 2.35);
+          const def = createPlayerMesh(0xb91c1c, 0xf87171, 2.2);
+          obGroup.add(blk, def);
+          obGroup.userData.blockers.push(blk);
+          obGroup.userData.defenders.push(def);
+
+          const bArr = makeVectorArrow(0x38bdf8); // Blocker leverage vector
+          const dArr = makeVectorArrow(0xf43f5e); // Defender pursuit vector
+          obGroup.add(bArr, dArr);
+          obGroup.userData.blkArrows.push(bArr);
+          obGroup.userData.defArrows.push(dArr);
+        }
+
+        // Glowing Emerald Reverse-Alley Corridor Line
+        const alleyLine = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x34d399 }));
+        obGroup.add(alleyLine);
+        obGroup.userData.alleyLine = alleyLine;
+      }
+
+      buildHawkBallScene();
+      buildAllenScene();
+      buildOBlockScene();
+
+      // ============================================================
+      // HAWKBALL 3D PHYSICS SOLVER (with Magnus Backspin Lift!)
+      // ============================================================
+      function solveHawkBall() {
+        const hb = state.hb;
+        const d = hb.dist;
+        const dy = 10.0 - hb.releaseH;
+        // Magnus backspin reduces effective gravity slightly (~0.8 ft/s^2 per rev/s)
+        const aMagnus = hb.spinRps * 0.78;
+        const gEff = Math.max(24.0, G - aMagnus);
+
+        const alphaRad = (hb.entryDeg * Math.PI) / 180;
+        const tanAlpha = Math.tan(alphaRad);
+        const tanTheta = tanAlpha + (2 * dy) / d;
+        const thetaRad = Math.atan(tanTheta);
+        const thetaDeg = (thetaRad * 180) / Math.PI;
+
+        const denom = Math.max(0.5, 2 * (d * tanAlpha + dy));
+        const v0 = (d / Math.cos(thetaRad)) * Math.sqrt(gEff / denom);
+        const mph = v0 * 0.681818;
+        const T = d / (v0 * Math.cos(thetaRad));
+        const vy0 = v0 * Math.sin(thetaRad);
+        const apexH = hb.releaseH + (vy0 * vy0) / (2 * gEff);
+
+        // 3D Shooter coordinates around hoop at (0, 0, 0)
+        const bRad = (hb.bearingDeg * Math.PI) / 180;
+        const sx = Math.sin(bRad) * d;
+        const sz = Math.cos(bRad) * d;
+        const dirX = -sx / d;
+        const dirZ = -sz / d;
+        const vHoriz = v0 * Math.cos(thetaRad);
+
+        hb.sol = {
+          d, sx, sz, dirX, dirZ,
+          vx: dirX * vHoriz,
+          vy: vy0,
+          vz: dirZ * vHoriz,
+          v0, mph, thetaDeg, T, apexH, aMagnus, gEff
+        };
+        return hb.sol;
+      }
+
+      // ============================================================
+      // PROJECT ALLEN 3D PHYSICS SOLVER (with Wind & Moving WR)
+      // ============================================================
+      const AL_ROUTES = {
+        post:   { name: 'Deep Post',      start: { x: 35, z: 16 },  spd: 9.6, throwAt: 1.45, pts: [{ x: 49, z: 16 }, { x: 82, z: -2 }, { x: 106, z: -8 }] },
+        go:     { name: 'Go / Deep Bomb', start: { x: 35, z: -17 }, spd: 9.9, throwAt: 1.75, pts: [{ x: 55, z: -18 }, { x: 106, z: -18 }] },
+        corner: { name: 'Corner Fade',    start: { x: 35, z: 10 },  spd: 9.4, throwAt: 1.40, pts: [{ x: 48, z: 10 }, { x: 74, z: 22 }, { x: 105, z: 23 }] },
+        slant:  { name: 'Quick Slant',    start: { x: 35, z: 17 },  spd: 9.3, throwAt: 0.65, pts: [{ x: 40, z: 17 }, { x: 58, z: -4 }, { x: 82, z: -14 }] },
+        cross:  { name: 'Deep Cross',     start: { x: 35, z: 18 },  spd: 9.5, throwAt: 1.50, pts: [{ x: 47, z: 18 }, { x: 60, z: 0 }, { x: 78, z: -18 }, { x: 104, z: -18 }] },
+        out:    { name: 'Sideline Out',   start: { x: 35, z: 9 },   spd: 9.2, throwAt: 1.20, pts: [{ x: 50, z: 9 }, { x: 52, z: 23.5 }, { x: 68, z: 24 }] }
+      };
+      const AL_STYLES = {
+        laser:   { targetAng: 14, maxMph: 63.5, minT: 0.55 },
+        touch:   { targetAng: 25, maxMph: 57.5, minT: 0.78 },
+        rainbow: { targetAng: 38, maxMph: 58.5, minT: 1.10 }
+      };
+
+      function getAllenWRAt(t) {
+        const r = AL_ROUTES[state.al.routeKey];
+        const pts = [r.start, ...r.pts];
+        let rem = Math.max(0, t) * r.spd;
+        for (let i = 0; i < pts.length - 1; i++) {
+          const a = pts[i], b = pts[i + 1];
+          const seg = Math.hypot(b.x - a.x, b.z - a.z);
+          if (rem <= seg || i === pts.length - 2) {
+            const f = seg > 0.001 ? Math.min(1, rem / seg) : 1;
+            return { x: Math.min(107, a.x + (b.x - a.x) * f), z: Math.max(-25, Math.min(25, a.z + (b.z - a.z) * f)) };
+          }
+          rem -= seg;
+        }
+        return { ...pts[pts.length - 1] };
+      }
+
+      function solveAllen(tNow) {
+        const al = state.al;
+        const st = AL_STYLES[al.styleKey];
+        const qbX = 29.0;
+        const qbZ = al.rolloutYds;
+        const windFpsZ = al.windMph * 1.46667; // crosswind along Z
+        const wrNow = getAllenWRAt(tNow);
+
+        let best = null;
+        let bestScore = Infinity;
+
+        for (let i = 0; i <= 70; i++) {
+          const T = st.minT + (i / 70) * 3.1;
+          const target = getAllenWRAt(tNow + T);
+          const dxFt = (target.x - qbX) * 3.0;
+          const dzFt = (target.z - qbZ) * 3.0;
+          const dyFt = 5.8 - 6.6;
+          const driftZFt = windFpsZ * 0.32 * T;
+
+          const vx = dxFt / T;
+          const vz = (dzFt - driftZFt) / T;
+          const vy = (dyFt + 0.5 * G * T * T) / T;
+          const vHoriz = Math.hypot(vx, vz);
+          const v0 = Math.hypot(vHoriz, vy);
+          const mph = v0 * 0.681818;
+          const angDeg = (Math.atan2(vy, Math.max(0.01, vHoriz)) * 180) / Math.PI;
+
+          const score = Math.abs(angDeg - st.targetAng) + (mph > st.maxMph ? (mph - st.maxMph) * 20 : 0);
+          if (score < bestScore) {
+            bestScore = score;
+            const apexH = 6.6 + (vy > 0 ? (vy * vy) / (2 * G) : 0);
+            best = {
+              T, qbX, qbZ, target, wrNow,
+              vx, vy, vz, v0, mph, angDeg,
+              airYds: Math.hypot(dxFt, dzFt) / 3.0,
+              leadYds: Math.hypot(target.x - wrNow.x, target.z - wrNow.z),
+              driftZFt, windFpsZ, apexH,
+              spinRpm: Math.round(540 + mph * 2.3)
+            };
+          }
+        }
+        al.sol = best;
+        return best;
+      }
+
+      // --- UI Elements ---
+      const tabHawkball = document.getElementById('tabHawkball');
+      const tabAllen = document.getElementById('tabAllen');
+      const tabOBlock = document.getElementById('tabOBlock');
+      const panelHawkball = document.getElementById('panelHawkball');
+      const panelAllen = document.getElementById('panelAllen');
+      const panelOBlock = document.getElementById('panelOBlock');
+      const sliderObLeverage = document.getElementById('sliderObLeverage');
+      const sliderObPursuit = document.getElementById('sliderObPursuit');
+      const lblObLeverage = document.getElementById('lblObLeverage');
+      const lblObPursuit = document.getElementById('lblObPursuit');
+      const obAlleyTag = document.getElementById('obAlleyTag');
+      const obSealed = document.getElementById('obSealed');
+      const obTDs = document.getElementById('obTDs');
+      const brandTitle = document.getElementById('brandTitle');
+      const brandSub = document.getElementById('brandSub');
+      const viewportHeading = document.getElementById('viewportHeading');
+      const btnPrimaryAction = document.getElementById('btnPrimaryAction');
+      const btnSecondaryAction = document.getElementById('btnSecondaryAction');
+      const btnResetScene = document.getElementById('btnResetScene');
+      const btnToggleVectors = document.getElementById('btnToggleVectors');
+      const btnSound = document.getElementById('btnSound');
+      const resultBanner = document.getElementById('resultBanner');
+
+      const vecVel = document.getElementById('vecVel');
+      const vecGrav = document.getElementById('vecGrav');
+      const vecMag = document.getElementById('vecMag');
+      const vecWind = document.getElementById('vecWind');
+      const vecLead = document.getElementById('vecLead');
+
+      const telV0 = document.getElementById('telV0');
+      const telComp = document.getElementById('telComp');
+      const telArc = document.getElementById('telArc');
+      const telFlight = document.getElementById('telFlight');
+
+      const timingRoleBadge = document.getElementById('timingRoleBadge');
+      const timingLessonTitle = document.getElementById('timingLessonTitle');
+      const timingWindowVal = document.getElementById('timingWindowVal');
+      const timingClockVal = document.getElementById('timingClockVal');
+      const timingStatusVal = document.getElementById('timingStatusVal');
+      const lessonsGrid = document.getElementById('lessonsGrid');
+      const lessonTrigger = document.getElementById('lessonTrigger');
+      const lessonVectorMath = document.getElementById('lessonVectorMath');
+      const lessonCue = document.getElementById('lessonCue');
+      const filterOffense = document.getElementById('filterOffense');
+      const filterDefense = document.getElementById('filterDefense');
+
+      const sliderHbDist = document.getElementById('sliderHbDist');
+      const sliderHbBearing = document.getElementById('sliderHbBearing');
+      const sliderHbEntry = document.getElementById('sliderHbEntry');
+      const sliderHbSpin = document.getElementById('sliderHbSpin');
+      const lblHbDist = document.getElementById('lblHbDist');
+      const lblHbBearing = document.getElementById('lblHbBearing');
+      const lblHbEntry = document.getElementById('lblHbEntry');
+      const lblHbSpin = document.getElementById('lblHbSpin');
+      const hbSpotLabel = document.getElementById('hbSpotLabel');
+      const hbEffortTag = document.getElementById('hbEffortTag');
+      const hbMakes = document.getElementById('hbMakes');
+      const hbTimingWins = document.getElementById('hbTimingWins');
+
+      const sliderAllenWind = document.getElementById('sliderAllenWind');
+      const sliderAllenRoll = document.getElementById('sliderAllenRoll');
+      const lblAllenWind = document.getElementById('lblAllenWind');
+      const lblAllenRoll = document.getElementById('lblAllenRoll');
+      const allenLeadTag = document.getElementById('allenLeadTag');
+      const allenComps = document.getElementById('allenComps');
+      const allenTDs = document.getElementById('allenTDs');
+
+      function showBanner(msg, colorType) {
+        resultBanner.textContent = msg;
+        const styles = {
+          good: 'bg-emerald-500/25 border-emerald-400 text-emerald-200',
+          gold: 'bg-amber-500/25 border-amber-400 text-amber-200',
+          warn: 'bg-rose-500/25 border-rose-400 text-rose-200'
+        };
+        resultBanner.className = `pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full text-xs sm:text-sm font-black tracking-wide shadow-lg opacity-100 transition-opacity duration-200 border ${styles[colorType] || styles.good}`;
+        if (state.bannerTimer) clearTimeout(state.bannerTimer);
+        state.bannerTimer = setTimeout(() => { resultBanner.style.opacity = '0'; }, 2400);
+      }
+
+      // --- Render Lessons Cards ---
+      function getActiveLesson() {
+        const list = LESSONS[state.platform][state.lessonSide];
+        return list.find(l => l.id === state.activeLessonId) || list[0];
+      }
+
+      function applyLesson(lesson) {
+        state.activeLessonId = lesson.id;
+        timingRoleBadge.textContent = lesson.role;
+        timingRoleBadge.className = lesson.role === 'Offense'
+          ? 'px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/40'
+          : 'px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-rose-500/20 text-rose-300 border border-rose-400/40';
+        timingLessonTitle.textContent = lesson.title;
+        timingWindowVal.textContent = `${lesson.windowSec.toFixed(2)} s`;
+        timingClockVal.textContent = '0.00 s';
+        timingStatusVal.textContent = 'READY';
+        timingStatusVal.className = 'font-bold text-emerald-400';
+
+        lessonTrigger.textContent = lesson.trigger;
+        lessonVectorMath.textContent = lesson.math;
+        lessonCue.textContent = lesson.cue;
+
+        if (state.platform === 'hawkball') {
+          state.hb.dist = lesson.dist;
+          state.hb.bearingDeg = lesson.bearing;
+          state.hb.entryDeg = lesson.entry;
+          state.hb.spinRps = lesson.spin;
+          sliderHbDist.value = lesson.dist;
+          sliderHbBearing.value = lesson.bearing;
+          sliderHbEntry.value = lesson.entry;
+          sliderHbSpin.value = lesson.spin;
+          resetHawkBall();
+        } else if (state.platform === 'allen') {
+          state.al.routeKey = lesson.route;
+          state.al.styleKey = lesson.style;
+          state.al.windMph = lesson.wind;
+          state.al.rolloutYds = lesson.roll;
+          sliderAllenWind.value = lesson.wind;
+          sliderAllenRoll.value = lesson.roll;
+          resetAllen();
+        } else {
+          state.ob.scheme = lesson.scheme;
+          state.ob.leveragePct = lesson.leverage;
+          state.ob.pursuitMph = lesson.pursuit;
+          sliderObLeverage.value = lesson.leverage;
+          sliderObPursuit.value = lesson.pursuit;
+          resetOBlock();
+        }
+        renderLessonsList();
+      }
+
+      function renderLessonsList() {
+        const list = LESSONS[state.platform][state.lessonSide];
+        lessonsGrid.innerHTML = '';
+        list.forEach(lesson => {
+          const active = lesson.id === state.activeLessonId;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = active
+            ? 'p-2.5 rounded-xl text-left border border-sky-400/70 bg-sky-500/20 transition'
+            : 'p-2.5 rounded-xl text-left border border-slate-800 bg-slate-900/80 hover:bg-slate-800/90 transition';
+          btn.innerHTML = `
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-extrabold text-white">${lesson.title}</span>
+              <span class="text-[10px] font-bold text-amber-300 shrink-0">${lesson.windowSec.toFixed(2)}s</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1 line-clamp-2">${lesson.trigger}</p>
+          `;
+          btn.addEventListener('click', () => applyLesson(lesson));
+          lessonsGrid.appendChild(btn);
+        });
+      }
+
+      // --- Sync Scene Geometry & UI Readouts ---
+      function syncHawkBallScene() {
+        const sol = solveHawkBall();
+        const hb = state.hb;
+
+        lblHbDist.textContent = `${hb.dist.toFixed(1)} ft`;
+        lblHbBearing.textContent = hb.bearingDeg === 0 ? '0° Center' : `${hb.bearingDeg > 0 ? '+' : ''}${hb.bearingDeg}° ${hb.bearingDeg > 0 ? 'Right' : 'Left'}`;
+        lblHbEntry.textContent = `${hb.entryDeg}° Rainbow`;
+        lblHbSpin.textContent = `${hb.spinRps.toFixed(1)} rev/s`;
+        hbSpotLabel.textContent = `${hb.dist >= 23.75 ? '3-Point Range' : (hb.dist < 9 ? 'Paint' : 'Mid-Range')} · ${hb.dist.toFixed(1)} ft`;
+        hbEffortTag.textContent = sol.mph < 14 ? 'Feather Touch' : (sol.mph < 18 ? 'Smooth Free-Throw Pop' : (sol.mph < 22 ? 'Full Legs + Wrist Snap' : 'Deep Range Drive'));
+
+        // Position shooter facing hoop (0, 0, 0)
+        hbGroup.userData.shooter.position.set(sol.sx, 0, sol.sz);
+        hbGroup.userData.shooter.lookAt(0, 0, 0);
+
+        // Position defender along line between shooter and hoop
+        const defFrac = Math.max(0.18, Math.min(0.88, (hb.dist - hb.defenderDist) / Math.max(1, hb.dist)));
+        hbGroup.userData.defender.position.set(sol.sx * defFrac, 0, sol.sz * defFrac);
+        hbGroup.userData.defender.lookAt(sol.sx, 0, sol.sz);
+
+        if (!hb.ball) {
+          hbGroup.userData.ball.position.set(sol.sx, hb.releaseH, sol.sz);
+        }
+
+        // Update 3D Rainbow Arc Line
+        const pts = [];
+        for (let i = 0; i <= 48; i++) {
+          const t = (sol.T * i) / 48;
+          pts.push(new THREE.Vector3(
+            sol.sx + sol.vx * t,
+            hb.releaseH + sol.vy * t - 0.5 * sol.gEff * t * t,
+            sol.sz + sol.vz * t
+          ));
+        }
+        hbGroup.userData.arcLine.geometry.dispose();
+        hbGroup.userData.arcLine.geometry = new THREE.BufferGeometry().setFromPoints(pts);
+
+        // Telemetry
+        telV0.textContent = `${sol.v0.toFixed(1)} ft/s (${sol.mph.toFixed(1)} mph)`;
+        telComp.textContent = `(${sol.vx.toFixed(1)}, ${sol.vy.toFixed(1)}, ${sol.vz.toFixed(1)})`;
+        telArc.textContent = `${sol.thetaDeg.toFixed(1)}° · ${sol.apexH.toFixed(1)} ft`;
+        telFlight.textContent = `${sol.T.toFixed(2)} s · ${Math.round(hb.spinRps * 60)} RPM`;
+
+        vecVel.textContent = `${sol.v0.toFixed(1)} ft/s`;
+        vecGrav.textContent = `-${G.toFixed(1)} ft/s²`;
+        vecMag.textContent = `+${sol.aMagnus.toFixed(1)} ft/s²`;
+        vecWind.textContent = `Indoor (0.0)`;
+        vecLead.textContent = `${sol.d.toFixed(1)} ft to rim`;
+      }
+
+      function syncAllenScene() {
+        const al = state.al;
+        const r = AL_ROUTES[al.routeKey];
+        const previewT = al.phase === 'running' ? al.playTime : r.throwAt;
+        const sol = solveAllen(previewT);
+
+        lblAllenWind.textContent = al.windMph === 0 ? 'Calm (0 mph)' : `${Math.abs(al.windMph)} mph ${al.windMph > 0 ? '→' : '←'}`;
+        lblAllenRoll.textContent = al.rolloutYds === 0 ? 'Center Pocket' : `${Math.abs(al.rolloutYds)} yds ${al.rolloutYds > 0 ? 'Right' : 'Left'}`;
+        allenLeadTag.textContent = `+${sol.leadYds.toFixed(1)} yd lead`;
+
+        alGroup.userData.qb.position.set(sol.qbX, 0, sol.qbZ);
+        alGroup.userData.qb.lookAt(sol.target.x, 0, sol.target.z);
+
+        alGroup.userData.wr.position.set(al.wrPos.x, 0, al.wrPos.z);
+        alGroup.userData.cb.position.set(al.cbPos.x, 0, al.cbPos.z);
+        alGroup.userData.fs.position.set(al.fsPos.x, 0, al.fsPos.z);
+        alGroup.userData.reticle.position.set(sol.target.x, 0.08, sol.target.z);
+
+        if (!al.ball) {
+          alGroup.userData.ball.position.set(sol.qbX, 6.6 / 3, sol.qbZ);
+        }
+
+        // Route polyline
+        const rPts = [r.start, ...r.pts].map(p => new THREE.Vector3(p.x, 0.12, p.z));
+        alGroup.userData.routeLine.geometry.dispose();
+        alGroup.userData.routeLine.geometry = new THREE.BufferGeometry().setFromPoints(rPts);
+
+        // Predicted 3D Pass Arc (in yard units: divide ft by 3)
+        const aPts = [];
+        for (let i = 0; i <= 48; i++) {
+          const t = (sol.T * i) / 48;
+          const x = sol.qbX + (sol.vx * t) / 3;
+          const y = (6.6 + sol.vy * t - 0.5 * G * t * t) / 3;
+          const z = sol.qbZ + (sol.vz * t + sol.windFpsZ * 0.32 * t) / 3;
+          aPts.push(new THREE.Vector3(x, Math.max(0.15, y), z));
+        }
+        alGroup.userData.passArcLine.geometry.dispose();
+        alGroup.userData.passArcLine.geometry = new THREE.BufferGeometry().setFromPoints(aPts);
+
+        // Active style/route button highlights
+        document.querySelectorAll('.aroute-btn').forEach(b => {
+          const on = b.dataset.aroute === al.routeKey;
+          b.className = on
+            ? 'aroute-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-blue-400/70 bg-blue-600/30 text-white transition text-left'
+            : 'aroute-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-slate-700/80 bg-slate-900 text-slate-300 hover:bg-slate-800 transition text-left';
+        });
+        document.querySelectorAll('.astyle-btn').forEach(b => {
+          const on = b.dataset.astyle === al.styleKey;
+          b.className = on
+            ? 'astyle-btn px-2 py-1.5 rounded-lg text-[11px] font-bold border border-red-400/70 bg-red-600/30 text-white transition'
+            : 'astyle-btn px-2 py-1.5 rounded-lg text-[11px] font-bold border border-slate-700/80 bg-slate-900 text-slate-300 hover:bg-slate-800 transition';
+        });
+
+        // Telemetry
+        telV0.textContent = `${sol.v0.toFixed(1)} ft/s (${sol.mph.toFixed(1)} mph)`;
+        telComp.textContent = `(${sol.vx.toFixed(1)}, ${sol.vy.toFixed(1)}, ${sol.vz.toFixed(1)})`;
+        telArc.textContent = `${sol.angDeg.toFixed(1)}° · ${sol.apexH.toFixed(1)} ft`;
+        telFlight.textContent = `${sol.T.toFixed(2)} s · ${sol.spinRpm} RPM`;
+
+        vecVel.textContent = `${sol.mph.toFixed(1)} mph`;
+        vecGrav.textContent = `-${G.toFixed(1)} ft/s²`;
+        vecMag.textContent = `${sol.spinRpm} RPM gyro`;
+        vecWind.textContent = `${sol.driftZFt.toFixed(1)} ft drift`;
+        vecLead.textContent = `+${sol.leadYds.toFixed(1)} yds lead`;
+      }
+
+      // --- Reset & Actions ---
+      function resetHawkBall() {
+        state.hb.ball = null;
+        state.hb.trailPts = [];
+        state.hb.drillActive = false;
+        state.hb.drillClock = 0;
+        state.hb.defenderDist = 11.0;
+        hbGroup.userData.trailLine.geometry.dispose();
+        hbGroup.userData.trailLine.geometry = new THREE.BufferGeometry();
+        timingClockVal.textContent = '0.00 s';
+        timingStatusVal.textContent = 'READY';
+        timingStatusVal.className = 'font-bold text-emerald-400';
+        syncHawkBallScene();
+      }
+
+      function fireHawkBall() {
+        ensureAudio();
+        const sol = solveHawkBall();
+        const lesson = getActiveLesson();
+        if (state.hb.drillActive) {
+          const beatWindow = state.hb.drillClock <= lesson.windowSec;
+          if (beatWindow) {
+            state.hb.timingWins += 1;
+            hbTimingWins.textContent = String(state.hb.timingWins);
+            timingStatusVal.textContent = `BEAT WINDOW (${state.hb.drillClock.toFixed(2)}s)!`;
+            timingStatusVal.className = 'font-bold text-emerald-400';
+          } else {
+            timingStatusVal.textContent = `CONTESTED (${state.hb.drillClock.toFixed(2)}s)`;
+            timingStatusVal.className = 'font-bold text-rose-400';
+          }
+          state.hb.drillActive = false;
+        }
+        state.hb.ball = { t: 0, T: sol.T, sol };
+        state.hb.trailPts = [];
+        playSound('launch');
+      }
+
+      function startHawkBallDrill() {
+        ensureAudio();
+        resetHawkBall();
+        state.hb.drillActive = true;
+        state.hb.drillClock = 0;
+        state.hb.defenderDist = 11.0;
+        timingStatusVal.textContent = 'CLOSEOUT ACTIVE — SHOOT!';
+        timingStatusVal.className = 'font-bold text-amber-300';
+      }
+
+      function resetAllen() {
+        const al = state.al;
+        const r = AL_ROUTES[al.routeKey];
+        al.phase = 'ready';
+        al.playTime = 0;
+        al.autoThrow = false;
+        al.ball = null;
+        al.trailPts = [];
+        al.wrPos = { ...r.start };
+        al.cbPos = { x: r.start.x + 5.5, z: r.start.z * 0.9 };
+        al.fsPos = { x: 54, z: 0 };
+        alGroup.userData.fbTrail.geometry.dispose();
+        alGroup.userData.fbTrail.geometry = new THREE.BufferGeometry();
+        timingClockVal.textContent = '0.00 s';
+        timingStatusVal.textContent = 'HUDDLE READY';
+        timingStatusVal.className = 'font-bold text-emerald-400';
+        syncAllenScene();
+      }
+
+      function fireAllenNow() {
+        ensureAudio();
+        const al = state.al;
+        if (al.phase === 'in_flight') return;
+        if (al.phase === 'caught') resetAllen();
+        const sol = solveAllen(al.playTime);
+        al.phase = 'in_flight';
+        al.autoThrow = false;
+        al.ball = { t: 0, T: sol.T, sol };
+        al.trailPts = [];
+        timingStatusVal.textContent = `FIRED AT ${al.playTime.toFixed(2)}s`;
+        timingStatusVal.className = 'font-bold text-sky-300';
+        playSound('launch');
+      }
+
+      function snapAllen(autoMode) {
+        ensureAudio();
+        resetAllen();
+        state.al.phase = 'running';
+        state.al.playTime = 0;
+        state.al.autoThrow = autoMode;
+        timingStatusVal.textContent = autoMode ? 'AUTO-TIMING LOCKED' : 'PRESS SPACE / FIRE AT BREAK!';
+        timingStatusVal.className = 'font-bold text-amber-300';
+        playSound('snap');
+      }
+
+      // --- O-Block 300 Reverse-Turnover Formation & Physics ---
+      const OB_SCHEMES = {
+        wallLeft: {
+          name: '300 Wall Left',
+          carrierStart: { x: 40, z: 8 },
+          alleyWaypoints: [{ x: 40, z: 8 }, { x: 46, z: -15 }, { x: 75, z: -19 }, { x: 105, z: -19 }],
+          blockers: [
+            { x: 46, z: -4,  tx: 52, tz: -10 },
+            { x: 52, z: -6,  tx: 60, tz: -12 },
+            { x: 58, z: -9,  tx: 68, tz: -13 },
+            { x: 48, z: -14, tx: 56, tz: -14 },
+            { x: 64, z: -12, tx: 78, tz: -14 }
+          ],
+          defenders: [
+            { x: 52, z: 4 },
+            { x: 60, z: 1 },
+            { x: 68, z: -3 },
+            { x: 56, z: -16 },
+            { x: 78, z: -6 }
+          ]
+        },
+        wallRight: {
+          name: '300 Wall Right',
+          carrierStart: { x: 40, z: -8 },
+          alleyWaypoints: [{ x: 40, z: -8 }, { x: 46, z: 15 }, { x: 75, z: 19 }, { x: 105, z: 19 }],
+          blockers: [
+            { x: 46, z: 4,  tx: 52, tz: 10 },
+            { x: 52, z: 6,  tx: 60, tz: 12 },
+            { x: 58, z: 9,  tx: 68, tz: 13 },
+            { x: 48, z: 14, tx: 56, tz: 14 },
+            { x: 64, z: 12, tx: 78, tz: 14 }
+          ],
+          defenders: [
+            { x: 52, z: -4 },
+            { x: 60, z: -1 },
+            { x: 68, z: 3 },
+            { x: 56, z: 16 },
+            { x: 78, z: 6 }
+          ]
+        },
+        wedge: {
+          name: '300 Wedge Seam',
+          carrierStart: { x: 38, z: 0 },
+          alleyWaypoints: [{ x: 38, z: 0 }, { x: 58, z: 0 }, { x: 82, z: 0 }, { x: 105, z: 0 }],
+          blockers: [
+            { x: 46, z: -3.5, tx: 56, tz: -5.5 },
+            { x: 46, z: 3.5,  tx: 56, tz: 5.5 },
+            { x: 54, z: -5.0, tx: 66, tz: -6.5 },
+            { x: 54, z: 5.0,  tx: 66, tz: 6.5 },
+            { x: 62, z: 0.0,  tx: 78, tz: -3.5 }
+          ],
+          defenders: [
+            { x: 56, z: -7 },
+            { x: 56, z: 7 },
+            { x: 66, z: -9 },
+            { x: 66, z: 9 },
+            { x: 78, z: 1 }
+          ]
+        },
+        crackback: {
+          name: '300 Crack-Back',
+          carrierStart: { x: 42, z: 14 },
+          alleyWaypoints: [{ x: 42, z: 14 }, { x: 45, z: -12 }, { x: 72, z: -18 }, { x: 105, z: -18 }],
+          blockers: [
+            { x: 54, z: -18, tx: 50, tz: -13 }, // Crack-back WR peeling inside!
+            { x: 48, z: 2,   tx: 54, tz: -6 },
+            { x: 55, z: -4,  tx: 63, tz: -10 },
+            { x: 62, z: -8,  tx: 72, tz: -12 },
+            { x: 68, z: -13, tx: 82, tz: -13 }
+          ],
+          defenders: [
+            { x: 49, z: -15 },
+            { x: 54, z: 4 },
+            { x: 64, z: -2 },
+            { x: 73, z: -7 },
+            { x: 84, z: -10 }
+          ]
+        }
+      };
+
+      function resetOBlock() {
+        const ob = state.ob;
+        const sc = OB_SCHEMES[ob.scheme];
+        ob.phase = 'ready';
+        ob.clock = 0;
+        ob.sealedCount = 0;
+        ob.carrier = { x: sc.carrierStart.x, z: sc.carrierStart.z, vx: 0, vz: 0, seg: 0 };
+        ob.blockers = sc.blockers.map(b => ({ x: b.x, z: b.z, tx: b.tx, tz: b.tz, engaged: false }));
+        ob.defenders = sc.defenders.map(d => ({ x: d.x, z: d.z, blocked: false, vx: 0, vz: 0 }));
+        ob.alleyPts = sc.alleyWaypoints;
+        timingClockVal.textContent = '0.00 s';
+        timingStatusVal.textContent = 'TURNOVER READY';
+        timingStatusVal.className = 'font-bold text-amber-300';
+        syncOBlockScene();
+      }
+
+      function startOBlockReversal() {
+        ensureAudio();
+        resetOBlock();
+        state.ob.phase = 'active';
+        timingStatusVal.textContent = 'O-BLOCK 300 ENGAGED!';
+        timingStatusVal.className = 'font-bold text-emerald-400';
+        playSound('snap');
+      }
+
+      function syncOBlockScene() {
+        const ob = state.ob;
+        const sc = OB_SCHEMES[ob.scheme];
+
+        lblObLeverage.textContent = `${ob.leveragePct}% Seal`;
+        lblObPursuit.textContent = `${ob.pursuitMph.toFixed(1)} mph`;
+        obSealed.textContent = `${ob.sealedCount}/5`;
+        obTDs.textContent = String(ob.reverseTDs);
+
+        const alleyWidth = (4.0 + (ob.leveragePct - 60) * 0.14 - Math.max(0, ob.pursuitMph - 18) * 0.5).toFixed(1);
+        obAlleyTag.textContent = Number(alleyWidth) >= 5.5 ? `Alley Open (+${alleyWidth} yds)` : `Tight Seam (${alleyWidth} yds)`;
+
+        obGroup.userData.carrier.position.set(ob.carrier.x, 0, ob.carrier.z);
+        const nextWp = ob.alleyPts[Math.min(ob.alleyPts.length - 1, (ob.carrier.seg || 0) + 1)];
+        obGroup.userData.carrier.lookAt(nextWp.x, 0, nextWp.z);
+
+        const showVecs = state.vectorMode !== 'off';
+        for (let i = 0; i < 5; i++) {
+          const b = ob.blockers[i];
+          const d = ob.defenders[i];
+          const bMesh = obGroup.userData.blockers[i];
+          const dMesh = obGroup.userData.defenders[i];
+          bMesh.position.set(b.x, 0, b.z);
+          bMesh.lookAt(d.x, 0, d.z);
+          dMesh.position.set(d.x, 0, d.z);
+          dMesh.lookAt(ob.carrier.x, 0, ob.carrier.z);
+
+          // Live 3D Blocker Leverage Vector & Defender Pursuit Vector
+          const bOrigin = new THREE.Vector3(b.x, 1.8, b.z);
+          const bDir = new THREE.Vector3(d.x - b.x, 0, d.z - b.z);
+          updateVectorArrow(obGroup.userData.blkArrows[i], bOrigin, bDir, showVecs ? 4.2 : 0, showVecs);
+
+          const dOrigin = new THREE.Vector3(d.x, 1.8, d.z);
+          const dDir = new THREE.Vector3(ob.carrier.x - d.x, 0, ob.carrier.z - d.z);
+          updateVectorArrow(obGroup.userData.defArrows[i], dOrigin, dDir, showVecs ? 4.6 : 0, showVecs);
+        }
+
+        // Emerald Reverse-Alley Line
+        const aPts = ob.alleyPts.map(p => new THREE.Vector3(p.x, 0.15, p.z));
+        obGroup.userData.alleyLine.geometry.dispose();
+        obGroup.userData.alleyLine.geometry = new THREE.BufferGeometry().setFromPoints(aPts);
+
+        // Scheme button highlights
+        document.querySelectorAll('.obscheme-btn').forEach(btn => {
+          const on = btn.dataset.obscheme === ob.scheme;
+          btn.className = on
+            ? 'obscheme-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-amber-400/70 bg-amber-500/25 text-amber-100 transition text-left'
+            : 'obscheme-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-slate-700/80 bg-slate-900 text-slate-300 hover:bg-slate-800 transition text-left';
+        });
+
+        // Telemetry Strip
+        const carrierMph = ob.phase === 'active' ? 19.8 : 0.0;
+        telV0.textContent = `${carrierMph.toFixed(1)} mph Carrier`;
+        telComp.textContent = `Seal Force ${ob.leveragePct}% · 5v5`;
+        telArc.textContent = `${sc.name}`;
+        telFlight.textContent = `${ob.sealedCount}/5 Sealed · ${alleyWidth} yd alley`;
+
+        vecVel.textContent = `${carrierMph.toFixed(1)} mph`;
+        vecGrav.textContent = `Pad Leverage ${ob.leveragePct}%`;
+        vecMag.textContent = `Hip-Flip 180°`;
+        vecWind.textContent = `Pursuit ${ob.pursuitMph} mph`;
+        vecLead.textContent = `${alleyWidth} yd alley`;
+      }
+
+      // --- Platform Switching ---
+      function switchPlatform(plat) {
+        state.platform = plat;
+        hbGroup.visible = plat === 'hawkball';
+        // Both Project Allen and O-Block 300 share the 3D NFL Stadium turf & goal post inside alGroup
+        alGroup.visible = plat === 'allen' || plat === 'oblock';
+        const showAllenActors = plat === 'allen';
+        ['qb', 'wr', 'cb', 'fs', 'ball', 'reticle', 'passArcLine', 'routeLine', 'fbTrail'].forEach(k => {
+          if (alGroup.userData[k]) alGroup.userData[k].visible = showAllenActors;
+        });
+        obGroup.visible = plat === 'oblock';
+
+        panelHawkball.classList.toggle('hidden', plat !== 'hawkball');
+        panelAllen.classList.toggle('hidden', plat !== 'allen');
+        panelOBlock.classList.toggle('hidden', plat !== 'oblock');
+
+        const inactiveTab = 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition text-slate-400 hover:text-slate-200 border border-transparent';
+        tabHawkball.className = inactiveTab;
+        tabAllen.className = inactiveTab;
+        tabOBlock.className = inactiveTab;
+
+        if (plat === 'hawkball') {
+          tabHawkball.className = 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition bg-sky-500/25 text-sky-200 border border-sky-400/50';
+          brandTitle.innerHTML = 'HAWK<span class="rainbow-text">BALL 3D</span>';
+          brandSub.textContent = '3D rainbow shot ballistics, live force vectors & offense/defense timing academy';
+          viewportHeading.textContent = '3D Rainbow Court — Drag to Orbit · Scroll to Zoom';
+          btnPrimaryAction.innerHTML = 'FIRE PERFECT 3D RAINBOW<span class="block text-[10px] font-semibold opacity-85">Or press Spacebar to launch / beat closeout</span>';
+          btnSecondaryAction.innerHTML = 'RUN LIVE TIMING DRILL<span class="block text-[10px] font-medium text-indigo-100 opacity-90">Defender closes out — beat the window!</span>';
+          state.orbitDist = 44;
+          state.orbitYaw = 0.55;
+          state.orbitPitch = 0.34;
+        } else if (plat === 'allen') {
+          tabAllen.className = 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition bg-blue-600/35 text-blue-100 border border-blue-400/60';
+          brandTitle.innerHTML = 'PROJECT <span class="allen-text">ALLEN 3D</span>';
+          brandSub.textContent = '#17 3D moving-receiver intercept, wind vectors & offense/defense timing academy';
+          viewportHeading.textContent = '3D NFL Stadium — Drag to Orbit · Scroll to Zoom';
+          btnPrimaryAction.innerHTML = 'SNAP &amp; FIRE PERFECT PASS<span class="block text-[10px] font-semibold opacity-85">Or press Spacebar — #17 hits WR in stride</span>';
+          btnSecondaryAction.innerHTML = 'LIVE ROUTE DRILL (MANUAL RELEASE)<span class="block text-[10px] font-medium text-indigo-100 opacity-90">Snap play, then hit Spacebar at the route break</span>';
+          state.orbitDist = 66;
+          state.orbitYaw = -0.35;
+          state.orbitPitch = 0.42;
+        } else {
+          tabOBlock.className = 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition bg-amber-500/25 text-amber-200 border border-amber-400/60';
+          brandTitle.innerHTML = 'O-BLOCK <span class="oblock-text">300</span>';
+          brandSub.textContent = '3D reverse-turnover offensive blocking wall, leverage vectors & pursuit timing';
+          viewportHeading.textContent = 'O-Block 300 Reverse-Turnover Arena — Drag to Orbit · Scroll to Zoom';
+          btnPrimaryAction.innerHTML = 'RUN O-BLOCK 300 REVERSAL<span class="block text-[10px] font-semibold opacity-85">Or press Spacebar — flip hips, seal wall &amp; score!</span>';
+          btnSecondaryAction.innerHTML = 'CYCLE 300 BLOCKING SCHEME<span class="block text-[10px] font-medium text-indigo-100 opacity-90">Wall Left · Wall Right · Wedge · Crack-Back</span>';
+          state.orbitDist = 64;
+          state.orbitYaw = -0.25;
+          state.orbitPitch = 0.46;
+        }
+
+        const firstLesson = LESSONS[plat][state.lessonSide][0];
+        applyLesson(firstLesson);
+      }
+
+      // --- Update 3D Vector Arrows ---
+      function renderLiveVectors() {
+        const showAll = state.vectorMode === 'all';
+        const showCore = state.vectorMode === 'core' || showAll;
+        vecGroup.visible = state.vectorMode !== 'off';
+        if (!vecGroup.visible) return;
+
+        if (state.platform === 'hawkball' && state.hb.sol) {
+          const sol = state.hb.sol;
+          const b = state.hb.ball;
+          let origin, curVel;
+          if (b) {
+            origin = hbGroup.userData.ball.position.clone();
+            curVel = new THREE.Vector3(sol.vx, sol.vy - sol.gEff * b.t, sol.vz);
+          } else {
+            origin = new THREE.Vector3(sol.sx, state.hb.releaseH, sol.sz);
+            curVel = new THREE.Vector3(sol.vx, sol.vy, sol.vz);
+          }
+          updateVectorArrow(arrowVel, origin, curVel, curVel.length() * 0.22, showCore);
+          updateVectorArrow(arrowGrav, origin, new THREE.Vector3(0, -1, 0), 4.2, showCore);
+          updateVectorArrow(arrowMag, origin, new THREE.Vector3(0, 1, 0), state.hb.spinRps * 0.9, showAll);
+          updateVectorArrow(arrowWind, origin, new THREE.Vector3(1, 0, 0), 0, false);
+          const toRim = new THREE.Vector3(0, 10, 0).sub(origin);
+          updateVectorArrow(arrowLead, origin, toRim, Math.min(8, toRim.length() * 0.35), showAll && !b);
+        } else if (state.platform === 'allen' && state.al.sol) {
+          const sol = state.al.sol;
+          const b = state.al.ball;
+          let origin, curVel;
+          if (b) {
+            origin = alGroup.userData.ball.position.clone();
+            curVel = new THREE.Vector3(sol.vx / 3, (sol.vy - G * b.t) / 3, (sol.vz + sol.windFpsZ * 0.32) / 3);
+          } else {
+            origin = new THREE.Vector3(sol.qbX, 6.6 / 3, sol.qbZ);
+            curVel = new THREE.Vector3(sol.vx / 3, sol.vy / 3, sol.vz / 3);
+          }
+          updateVectorArrow(arrowVel, origin, curVel, curVel.length() * 0.38, showCore);
+          updateVectorArrow(arrowGrav, origin, new THREE.Vector3(0, -1, 0), 4.0, showCore);
+          updateVectorArrow(arrowMag, origin, new THREE.Vector3(0, 1, 0), 2.2, showAll);
+          updateVectorArrow(arrowWind, origin, new THREE.Vector3(0, 0, Math.sign(state.al.windMph || 1)), Math.abs(state.al.windMph) * 0.35, showAll && state.al.windMph !== 0);
+          const toLead = new THREE.Vector3(sol.target.x, 5.8 / 3, sol.target.z).sub(origin);
+          updateVectorArrow(arrowLead, origin, toLead, Math.min(12, toLead.length() * 0.3), showAll && !b);
+        } else if (state.platform === 'oblock') {
+          const c = state.ob.carrier;
+          const nextWp = state.ob.alleyPts[Math.min(state.ob.alleyPts.length - 1, (c.seg || 0) + 1)] || { x: 105, z: 0 };
+          const origin = new THREE.Vector3(c.x, 2.1, c.z);
+          const alleyDir = new THREE.Vector3(nextWp.x - c.x, 0, nextWp.z - c.z);
+          updateVectorArrow(arrowLead, origin, alleyDir, Math.min(11, alleyDir.length() * 0.45), showCore);
+          updateVectorArrow(arrowVel, origin, alleyDir, state.ob.phase === 'active' ? 6.5 : 3.5, showCore);
+          updateVectorArrow(arrowGrav, origin, new THREE.Vector3(0, -1, 0), 0, false);
+          updateVectorArrow(arrowMag, origin, new THREE.Vector3(0, 1, 0), 0, false);
+          updateVectorArrow(arrowWind, origin, new THREE.Vector3(1, 0, 0), 0, false);
+        }
+      }
+
+      // --- Camera Positioning ---
+      function updateCamera() {
+        const mode = state.cameraMode;
+        if (state.platform === 'hawkball') {
+          const sol = state.hb.sol || { sx: 16, sz: 18 };
+          const target = new THREE.Vector3(sol.sx * 0.35, 7.2, sol.sz * 0.35);
+          if (mode === 'pov') {
+            camera.position.set(sol.sx * 1.28, 9.2, sol.sz * 1.28);
+            camera.lookAt(0, 10.5, 0);
+          } else if (mode === 'top') {
+            camera.position.set(0, 52, 16);
+            camera.lookAt(0, 0, 12);
+          } else if (mode === 'follow' && state.hb.ball) {
+            const bp = hbGroup.userData.ball.position;
+            camera.position.lerp(new THREE.Vector3(bp.x + 12, bp.y + 5, bp.z + 14), 0.12);
+            camera.lookAt(bp.x * 0.5, Math.max(8, bp.y), bp.z * 0.5);
+          } else {
+            const x = target.x + Math.sin(state.orbitYaw) * Math.cos(state.orbitPitch) * state.orbitDist;
+            const y = Math.max(3, target.y + Math.sin(state.orbitPitch) * state.orbitDist);
+            const z = target.z + Math.cos(state.orbitYaw) * Math.cos(state.orbitPitch) * state.orbitDist;
+            camera.position.set(x, y, z);
+            camera.lookAt(target);
+          }
+        } else if (state.platform === 'oblock') {
+          const c = state.ob.carrier;
+          const target = new THREE.Vector3(Math.max(55, c.x + 8), 3.0, c.z * 0.4);
+          if (mode === 'pov') {
+            camera.position.set(c.x - 10, 4.8, c.z * 0.85);
+            camera.lookAt(c.x + 22, 2.0, c.z * 0.6);
+          } else if (mode === 'top') {
+            camera.position.set(65, 74, 0.1);
+            camera.lookAt(65, 0, 0);
+          } else if (mode === 'follow') {
+            camera.position.lerp(new THREE.Vector3(c.x - 15, 11, c.z + 18), 0.12);
+            camera.lookAt(c.x + 12, 2.0, c.z);
+          } else {
+            const x = target.x + Math.sin(state.orbitYaw) * Math.cos(state.orbitPitch) * state.orbitDist;
+            const y = Math.max(5, target.y + Math.sin(state.orbitPitch) * state.orbitDist);
+            const z = target.z + Math.cos(state.orbitYaw) * Math.cos(state.orbitPitch) * state.orbitDist;
+            camera.position.set(x, y, z);
+            camera.lookAt(target);
+          }
+        } else {
+          const sol = state.al.sol || { qbX: 29, qbZ: 0, target: { x: 65, z: 0 } };
+          const target = new THREE.Vector3(56, 3.5, 0);
+          if (mode === 'pov') {
+            camera.position.set(sol.qbX - 8.5, 5.2, sol.qbZ * 0.9);
+            camera.lookAt(sol.target.x, 2.5, sol.target.z);
+          } else if (mode === 'top') {
+            camera.position.set(60, 74, 0.1);
+            camera.lookAt(60, 0, 0);
+          } else if (mode === 'follow' && state.al.ball) {
+            const bp = alGroup.userData.ball.position;
+            camera.position.lerp(new THREE.Vector3(bp.x - 14, bp.y + 8, bp.z + 16), 0.14);
+            camera.lookAt(bp.x + 8, bp.y * 0.6, bp.z);
+          } else {
+            const x = target.x + Math.sin(state.orbitYaw) * Math.cos(state.orbitPitch) * state.orbitDist;
+            const y = Math.max(5, target.y + Math.sin(state.orbitPitch) * state.orbitDist);
+            const z = target.z + Math.cos(state.orbitYaw) * Math.cos(state.orbitPitch) * state.orbitDist;
+            camera.position.set(x, y, z);
+            camera.lookAt(target);
+          }
+        }
+      }
+
+      // --- Step Physics ---
+      function stepSim(dt) {
+        if (state.platform === 'hawkball') {
+          const hb = state.hb;
+          if (hb.drillActive) {
+            hb.drillClock += dt;
+            hb.defenderDist = Math.max(2.6, 11.0 - hb.drillClock * 18.5);
+            timingClockVal.textContent = `${hb.drillClock.toFixed(2)} s`;
+            syncHawkBallScene();
+          }
+          if (hb.ball) {
+            const b = hb.ball;
+            b.t += dt;
+            const t = Math.min(b.t, b.T);
+            const px = b.sol.sx + b.sol.vx * t;
+            const py = hb.releaseH + b.sol.vy * t - 0.5 * b.sol.gEff * t * t;
+            const pz = b.sol.sz + b.sol.vz * t;
+            hbGroup.userData.ball.position.set(px, py, pz);
+            hbGroup.userData.ball.rotation.x -= hb.spinRps * Math.PI * 2 * dt;
+
+            hb.trailPts.push(new THREE.Vector3(px, py, pz));
+            hbGroup.userData.trailLine.geometry.dispose();
+            hbGroup.userData.trailLine.geometry = new THREE.BufferGeometry().setFromPoints(hb.trailPts);
+
+            if (b.t >= b.T) {
+              hb.makes += 1;
+              hbMakes.textContent = String(hb.makes);
+              playSound('score');
+              showBanner('PURE 3D RAINBOW SWISH!', 'good');
+              hb.ball = null;
+            }
+          }
+        } else {
+          const al = state.al;
+          if (al.phase === 'running' || al.phase === 'in_flight') {
+            al.playTime += dt;
+            timingClockVal.textContent = `${al.playTime.toFixed(2)} s`;
+            al.wrPos = getAllenWRAt(al.playTime);
+
+            // Defenders chase WR
+            const cbDx = (al.wrPos.x + 1.5) - al.cbPos.x;
+            const cbDz = al.wrPos.z - al.cbPos.z;
+            const cbD = Math.hypot(cbDx, cbDz);
+            if (cbD > 0.4) { al.cbPos.x += (cbDx / cbD) * 8.3 * dt; al.cbPos.z += (cbDz / cbD) * 8.3 * dt; }
+
+            const fsTargetX = al.ball ? al.ball.sol.target.x : Math.max(50, al.wrPos.x + 7);
+            const fsTargetZ = al.ball ? al.ball.sol.target.z : al.wrPos.z;
+            const fsDx = fsTargetX - al.fsPos.x;
+            const fsDz = fsTargetZ - al.fsPos.z;
+            const fsD = Math.hypot(fsDx, fsDz);
+            if (fsD > 0.5) { al.fsPos.x += (fsDx / fsD) * 7.5 * dt; al.fsPos.z += (fsDz / fsD) * 7.5 * dt; }
+
+            if (al.phase === 'running' && al.autoThrow && al.playTime >= AL_ROUTES[al.routeKey].throwAt) {
+              fireAllenNow();
+            }
+            syncAllenScene();
+          }
+
+          if (al.phase === 'in_flight' && al.ball) {
+            const b = al.ball;
+            b.t += dt;
+            const t = Math.min(b.t, b.T);
+            const px = b.sol.qbX + (b.sol.vx * t) / 3;
+            const py = (6.6 + b.sol.vy * t - 0.5 * G * t * t) / 3;
+            const pz = b.sol.qbZ + (b.sol.vz * t + b.sol.windFpsZ * 0.32 * t) / 3;
+
+            alGroup.userData.ball.position.set(px, Math.max(0.2, py), pz);
+            alGroup.userData.ball.rotation.x += 22 * dt; // tight spiral
+
+            al.trailPts.push(new THREE.Vector3(px, Math.max(0.2, py), pz));
+            alGroup.userData.fbTrail.geometry.dispose();
+            alGroup.userData.fbTrail.geometry = new THREE.BufferGeometry().setFromPoints(al.trailPts);
+
+            if (b.t >= b.T) {
+              al.phase = 'caught';
+              al.wrPos = { ...b.sol.target };
+              al.completions += 1;
+              const isTD = b.sol.target.x >= 100;
+              if (isTD) al.tds += 1;
+              allenComps.textContent = `${al.completions}/${al.completions}`;
+              allenTDs.textContent = String(al.tds);
+              timingStatusVal.textContent = isTD ? 'TOUCHDOWN!' : 'CAUGHT IN STRIDE!';
+              timingStatusVal.className = 'font-bold text-emerald-400';
+              playSound('score');
+              showBanner(isTD ? 'PERFECT 3D TOUCHDOWN!' : 'PERFECT STRIKE IN STRIDE!', isTD ? 'gold' : 'good');
+            }
+          }
+        }
+        if (state.platform === 'oblock' && state.ob.phase === 'active') {
+          const ob = state.ob;
+          ob.clock += dt;
+          timingClockVal.textContent = `${ob.clock.toFixed(2)} s`;
+
+          // Move carrier along the reverse alley waypoints
+          const c = ob.carrier;
+          const wp = ob.alleyPts[Math.min(ob.alleyPts.length - 1, c.seg + 1)];
+          const cdx = wp.x - c.x;
+          const cdz = wp.z - c.z;
+          const cdist = Math.hypot(cdx, cdz);
+          const carrierSpd = 9.7; // ~19.8 mph
+          if (cdist < 1.2 && c.seg < ob.alleyPts.length - 2) {
+            c.seg += 1;
+          } else if (cdist > 0.2) {
+            c.x += (cdx / cdist) * carrierSpd * dt;
+            c.z += (cdz / cdist) * carrierSpd * dt;
+          }
+
+          // Blockers intercept and seal pursuing defenders using leverage factor
+          let sealed = 0;
+          const defBaseSpd = ob.pursuitMph * 0.488; // yds/s
+          const levFactor = ob.leveragePct / 100;
+          for (let i = 0; i < 5; i++) {
+            const b = ob.blockers[i];
+            const d = ob.defenders[i];
+            const bdDist = Math.hypot(d.x - b.x, d.z - b.z);
+            if (bdDist < 2.2) {
+              b.engaged = true;
+              d.blocked = true;
+              sealed += 1;
+              // Blocker drives defender away from the carrier's alley!
+              const pushX = d.x - c.x;
+              const pushZ = d.z - c.z;
+              const pMag = Math.max(0.1, Math.hypot(pushX, pushZ));
+              const driveSpd = 3.2 * levFactor;
+              d.x += (pushX / pMag) * driveSpd * dt;
+              d.z += (pushZ / pMag) * driveSpd * dt;
+              b.x += ((d.x - b.x) * 3.0) * dt;
+              b.z += ((d.z - b.z) * 3.0) * dt;
+            } else {
+              // Blocker sprints to intercept point between defender and carrier
+              const ix = d.x * 0.65 + c.x * 0.35;
+              const iz = d.z * 0.65 + c.z * 0.35;
+              const bx = ix - b.x, bz = iz - b.z;
+              const bMag = Math.max(0.1, Math.hypot(bx, bz));
+              b.x += (bx / bMag) * (9.2 * levFactor + 1.5) * dt;
+              b.z += (bz / bMag) * (9.2 * levFactor + 1.5) * dt;
+
+              // Defender pursues carrier
+              const dx = c.x - d.x, dz = c.z - d.z;
+              const dMag = Math.max(0.1, Math.hypot(dx, dz));
+              d.x += (dx / dMag) * defBaseSpd * dt;
+              d.z += (dz / dMag) * defBaseSpd * dt;
+            }
+          }
+          ob.sealedCount = sealed;
+
+          // Check Touchdown!
+          if (c.x >= 100.5) {
+            ob.phase = 'td';
+            ob.reverseTDs += 1;
+            timingStatusVal.textContent = 'O-BLOCK 300 REVERSE TD!';
+            timingStatusVal.className = 'font-bold text-amber-300';
+            playSound('score');
+            showBanner('O-BLOCK 300 REVERSE TOUCHDOWN!', 'gold');
+          }
+          syncOBlockScene();
+        }
+      }
+
+      // --- Orbit Drag & Zoom Listeners ---
+      canvas.addEventListener('pointerdown', (e) => {
+        state.isOrbiting = true;
+        state.lastPointer = { x: e.clientX, y: e.clientY };
+        if (state.cameraMode !== 'broadcast') setCameraMode('broadcast');
+        canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!state.isOrbiting || !state.lastPointer) return;
+        const dx = e.clientX - state.lastPointer.x;
+        const dy = e.clientY - state.lastPointer.y;
+        state.lastPointer = { x: e.clientX, y: e.clientY };
+        state.orbitYaw -= dx * 0.008;
+        state.orbitPitch = Math.max(0.08, Math.min(1.42, state.orbitPitch + dy * 0.007));
+      });
+      canvas.addEventListener('pointerup', () => { state.isOrbiting = false; });
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        state.orbitDist = Math.max(18, Math.min(115, state.orbitDist + e.deltaY * 0.04));
+      }, { passive: false });
+
+      function setCameraMode(mode) {
+        state.cameraMode = mode;
+        document.querySelectorAll('.cam-btn').forEach(b => {
+          const on = b.dataset.cam === mode;
+          b.className = on
+            ? 'cam-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border border-sky-400/70 bg-sky-500/25 text-sky-200 transition'
+            : 'cam-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border border-slate-700/80 bg-slate-900 text-slate-400 hover:text-slate-200 transition';
+        });
+      }
+
+      // --- Wire All UI Controls ---
+      tabHawkball.addEventListener('click', () => switchPlatform('hawkball'));
+      tabAllen.addEventListener('click', () => switchPlatform('allen'));
+      tabOBlock.addEventListener('click', () => switchPlatform('oblock'));
+
+      document.querySelectorAll('.cam-btn').forEach(b => {
+        b.addEventListener('click', () => setCameraMode(b.dataset.cam));
+      });
+
+      btnToggleVectors.addEventListener('click', () => {
+        const order = ['all', 'core', 'off'];
+        state.vectorMode = order[(order.indexOf(state.vectorMode) + 1) % order.length];
+        const labels = { all: '3D Vectors: ALL', core: '3D Vectors: CORE', off: '3D Vectors: OFF' };
+        btnToggleVectors.textContent = labels[state.vectorMode];
+        document.getElementById('vectorLegend').style.opacity = state.vectorMode === 'off' ? '0.25' : '1';
+      });
+
+      btnSound.addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        btnSound.textContent = `Sound: ${state.soundEnabled ? 'ON' : 'OFF'}`;
+      });
+
+      btnPrimaryAction.addEventListener('click', () => {
+        if (state.platform === 'hawkball') fireHawkBall();
+        else if (state.platform === 'allen') snapAllen(true);
+        else startOBlockReversal();
+      });
+
+      btnSecondaryAction.addEventListener('click', () => {
+        if (state.platform === 'hawkball') startHawkBallDrill();
+        else if (state.platform === 'allen') {
+          if (state.al.phase === 'running') fireAllenNow();
+          else snapAllen(false);
+        } else {
+          const keys = Object.keys(OB_SCHEMES);
+          state.ob.scheme = keys[(keys.indexOf(state.ob.scheme) + 1) % keys.length];
+          resetOBlock();
+        }
+      });
+
+      btnResetScene.addEventListener('click', () => {
+        if (state.platform === 'hawkball') resetHawkBall();
+        else if (state.platform === 'allen') resetAllen();
+        else resetOBlock();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' && !e.repeat && document.activeElement.tagName !== 'INPUT') {
+          e.preventDefault();
+          if (state.platform === 'hawkball') fireHawkBall();
+          else if (state.platform === 'allen') {
+            if (state.al.phase === 'running') fireAllenNow();
+            else snapAllen(true);
+          } else {
+            startOBlockReversal();
+          }
+        }
+      });
+
+      // O-Block 300 scheme & slider controls
+      document.querySelectorAll('.obscheme-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.ob.scheme = btn.dataset.obscheme;
+          resetOBlock();
+        });
+      });
+      sliderObLeverage.addEventListener('input', () => {
+        state.ob.leveragePct = Number(sliderObLeverage.value);
+        syncOBlockScene();
+      });
+      sliderObPursuit.addEventListener('input', () => {
+        state.ob.pursuitMph = Number(sliderObPursuit.value);
+        syncOBlockScene();
+      });
+
+      // Offense / Defense lesson filter
+      filterOffense.addEventListener('click', () => {
+        state.lessonSide = 'offense';
+        filterOffense.className = 'px-2.5 py-1 rounded-md text-[11px] font-bold bg-emerald-500/25 text-emerald-200 border border-emerald-400/40 transition';
+        filterDefense.className = 'px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-400 hover:text-slate-200 border border-transparent transition';
+        applyLesson(LESSONS[state.platform].offense[0]);
+      });
+      filterDefense.addEventListener('click', () => {
+        state.lessonSide = 'defense';
+        filterDefense.className = 'px-2.5 py-1 rounded-md text-[11px] font-bold bg-rose-500/25 text-rose-200 border border-rose-400/40 transition';
+        filterOffense.className = 'px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-400 hover:text-slate-200 border border-transparent transition';
+        applyLesson(LESSONS[state.platform].defense[0]);
+      });
+
+      // HawkBall sliders & spot presets
+      const HB_SPOTS = {
+        paint:   { d: 6.5, b: 30 },
+        ft:      { d: 13.8, b: 0 },
+        corner3: { d: 22.3, b: 78 },
+        wing3:   { d: 24.5, b: 42 },
+        logo3:   { d: 30.0, b: -18 },
+        half:    { d: 42.0, b: 0 }
+      };
+      document.querySelectorAll('.hbspot-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          const sp = HB_SPOTS[b.dataset.hbspot];
+          if (!sp) return;
+          state.hb.dist = sp.d;
+          state.hb.bearingDeg = sp.b;
+          sliderHbDist.value = sp.d;
+          sliderHbBearing.value = sp.b;
+          resetHawkBall();
+        });
+      });
+
+      sliderHbDist.addEventListener('input', () => { state.hb.dist = Number(sliderHbDist.value); syncHawkBallScene(); });
+      sliderHbBearing.addEventListener('input', () => { state.hb.bearingDeg = Number(sliderHbBearing.value); syncHawkBallScene(); });
+      sliderHbEntry.addEventListener('input', () => { state.hb.entryDeg = Number(sliderHbEntry.value); syncHawkBallScene(); });
+      sliderHbSpin.addEventListener('input', () => { state.hb.spinRps = Number(sliderHbSpin.value); syncHawkBallScene(); });
+
+      // Allen route, style & wind controls
+      document.querySelectorAll('.aroute-btn').forEach(b => {
+        b.addEventListener('click', () => { state.al.routeKey = b.dataset.aroute; resetAllen(); });
+      });
+      document.querySelectorAll('.astyle-btn').forEach(b => {
+        b.addEventListener('click', () => { state.al.styleKey = b.dataset.astyle; syncAllenScene(); });
+      });
+      sliderAllenWind.addEventListener('input', () => { state.al.windMph = Number(sliderAllenWind.value); syncAllenScene(); });
+      sliderAllenRoll.addEventListener('input', () => { state.al.rolloutYds = Number(sliderAllenRoll.value); syncAllenScene(); });
+
+      // --- Resize & Main Animation Loop ---
+      function handleResize() {
+        const w = Math.max(120, container.clientWidth);
+        const h = Math.max(120, container.clientHeight);
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+      }
+      window.addEventListener('resize', handleResize);
+
+      let rafId = null;
+      let lastTs = 0;
+      function animate(ts) {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.033, (ts - lastTs) / 1000);
+        lastTs = ts;
+
+        stepSim(dt);
+        renderLiveVectors();
+        updateCamera();
+        renderer.render(scene, camera);
+        rafId = requestAnimationFrame(animate);
+      }
+
+      window.onload = function () {
+        handleResize();
+        setCameraMode('broadcast');
+        switchPlatform('oblock');
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(animate);
+      };
+    })();
+  </script>
+</body>
+</html>
